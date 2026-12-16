@@ -240,4 +240,6 @@
     <string name="action_clear_history">Delete all history</string>
     <string name="history_cleared">History deleted</string>
     <string name="listen_deleted">Listen deleted</string>
+    <string name="alarm_notification_off">The alarm is set, but notifications are off for this app, so no “alarm set” notification is shown.</string>
+    <string name="action_settings">Settings</string>
 </resources>

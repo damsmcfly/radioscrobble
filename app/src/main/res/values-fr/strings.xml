@@ -221,4 +221,6 @@
     <string name="action_clear_history">Supprimer tout l\'historique</string>
     <string name="history_cleared">Historique supprimé</string>
     <string name="listen_deleted">Écoute supprimée</string>
+    <string name="alarm_notification_off">L\'alarme est programmée, mais les notifications sont désactivées pour cette application : aucune notification « alarme programmée » n\'est affichée.</string>
+    <string name="action_settings">Paramètres</string>
 </resources>

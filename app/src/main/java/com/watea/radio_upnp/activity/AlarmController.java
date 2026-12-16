@@ -36,6 +36,10 @@ import android.os.Build;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.util.Log;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -90,6 +94,8 @@ class AlarmController {
   private final TextView textView;
   @NonNull
   private final SwitchCompat onOffButton;
+  @NonNull
+  private final ActivityResultLauncher<String> notificationPermissionLauncher;
   // Index is Calendar.DAY_OF_WEEK - 1
   @NonNull
   private final ToggleButton[] dayButtons = new ToggleButton[7];
@@ -131,11 +137,26 @@ class AlarmController {
     timePicker = view.findViewById(R.id.timePicker);
     timePicker.setIs24HourView(true);
     onOffButton = view.findViewById(R.id.on_off_button);
+    // Alarm notification needs the notification permission (Android 13+)
+    notificationPermissionLauncher = mainActivity.registerForActivityResult(
+      new ActivityResultContracts.RequestPermission(),
+      isGranted -> {
+        if (!isGranted) {
+          // Refused, or no prompt any more: offer the app's notification settings
+          mainActivity.hint(mainActivity.getString(R.string.alarm_notification_off), R.string.action_settings, () ->
+            mainActivity.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+              .putExtra(Settings.EXTRA_APP_PACKAGE, mainActivity.getPackageName())));
+        }
+      });
     onOffButton.setOnClickListener(v -> {
       if (!onOffButton.isChecked()) {
         cancelAlarm();
       } else if (setAlarm()) {
         batteryOptimisationUserHint.show();
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) &&
+          (mainActivity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
+          notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
       }
     });
     // Running alarm follows time changes
