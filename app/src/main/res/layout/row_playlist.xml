@@ -41,10 +41,13 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
+        <!-- Time (and date if not today) · station, one line -->
         <TextView
             android:id="@+id/row_playlist_date_text_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
             android:textColor="?attr/appAccent"
             android:textSize="12sp" />
     </LinearLayout>

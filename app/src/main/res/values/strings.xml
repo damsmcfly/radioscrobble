@@ -231,4 +231,10 @@
     <string name="scrobble_last">Last submission: %1$s</string>
     <string name="scrobble_none_yet">No submission yet</string>
     <string name="title_search_results">Results</string>
+    <string name="title_history">History</string>
+    <string name="history_empty">No listens yet. Tracks you play will appear here.</string>
+    <string name="nav_search">Search / Add</string>
+    <string name="action_add_url">Add from URL</string>
+    <string name="listened_at">Listened at %1$s</string>
+    <string name="scrobbled_to">Scrobbled to %1$s</string>
 </resources>

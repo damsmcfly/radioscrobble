@@ -178,7 +178,7 @@ public class RadioService extends MediaLibraryService {
     public void onNewInformation(@NonNull String information, @NonNull String lockKey) {
       runIfLocked(lockKey, () -> {
         Log.d(LOG_TAG, "onNewInformation: " + information);
-        scrobbler.onInformation(information);
+        scrobbler.onInformation((sessionDevice == null) ? null : sessionDevice.getRadio(), information);
         assert sessionDevice != null;
         radioPlayer.buildSessionMetadata(sessionDevice.getRadio(), information);
       });

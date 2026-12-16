@@ -212,4 +212,10 @@
     <string name="scrobble_last">Dernier envoi : %1$s</string>
     <string name="scrobble_none_yet">Aucun envoi pour l\'instant</string>
     <string name="title_search_results">Résultats</string>
+    <string name="title_history">Historique</string>
+    <string name="history_empty">Aucune écoute pour l\'instant. Les titres écoutés apparaîtront ici.</string>
+    <string name="nav_search">Chercher / Ajouter</string>
+    <string name="action_add_url">Ajouter par URL</string>
+    <string name="listened_at">Écouté à %1$s</string>
+    <string name="scrobbled_to">Scrobblé sur %1$s</string>
 </resources>

@@ -159,6 +159,8 @@ public abstract class SearchRootFragment extends MainActivityFragment {
 
   void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
     menuInflater.inflate(R.menu.menu_search, menu);
+    // Form: add a radio by its stream URL
+    menu.findItem(R.id.action_add_url).setVisible(!isShowingResults);
     // Results page only; "OK" once something is checked
     menu.findItem(R.id.action_all).setVisible(isShowingResults && radiosSearchAdapter.hasRadios());
     menu.findItem(R.id.action_done).setVisible(isShowingResults && !radiosSearchAdapter.getSelectedRadios().isEmpty());
@@ -166,7 +168,10 @@ public abstract class SearchRootFragment extends MainActivityFragment {
 
   boolean onMenuItemSelected(@NonNull MenuItem item) {
     final int id = item.getItemId();
-    if (id == R.id.action_all) {
+    if (id == R.id.action_add_url) {
+      getMainActivity().setFragment(ItemAddFragment.class);
+      return true;
+    } else if (id == R.id.action_all) {
       radiosSearchAdapter.selectAll();
       return true;
     } else if (id == R.id.action_done) {

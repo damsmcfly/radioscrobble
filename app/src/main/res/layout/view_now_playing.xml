@@ -142,6 +142,29 @@
                 android:textSize="15sp"
 />
 
+            <!-- History: when it was listened, and where it was scrobbled -->
+            <TextView
+                android:id="@+id/now_playing_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:alpha="0.85"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/now_playing_scrobbled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:alpha="0.7"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
         </LinearLayout>
     </ScrollView>
 

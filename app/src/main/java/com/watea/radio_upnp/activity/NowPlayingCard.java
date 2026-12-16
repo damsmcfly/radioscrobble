@@ -44,6 +44,7 @@ import androidx.annotation.Nullable;
 import com.watea.radio_upnp.R;
 import com.watea.radio_upnp.model.Radio;
 import com.watea.radio_upnp.model.Radios;
+import com.watea.radio_upnp.service.ListenHistory;
 import com.watea.radio_upnp.service.Scrobbler;
 import com.watea.radio_upnp.service.TrackInfo;
 
@@ -89,6 +90,13 @@ class NowPlayingCard {
   @NonNull
   private final TextView sourceTextView;
   @NonNull
+  private final TextView timeTextView;
+  @NonNull
+  private final TextView scrobbledTextView;
+  // Listen from the history shown instead of the live track, if any
+  @Nullable
+  private ListenHistory.Listen shownListen = null;
+  @NonNull
   private final View dividerView;
   @NonNull
   private final SharedPreferences sharedPreferences;
@@ -114,6 +122,8 @@ class NowPlayingCard {
     statsTextView = cardView.findViewById(R.id.now_playing_stats);
     stationTextView = cardView.findViewById(R.id.now_playing_station);
     sourceTextView = cardView.findViewById(R.id.now_playing_source);
+    timeTextView = cardView.findViewById(R.id.now_playing_time);
+    scrobbledTextView = cardView.findViewById(R.id.now_playing_scrobbled);
     dividerView = cardView.findViewById(R.id.now_playing_divider);
     sharedPreferences = Radios.getAppPreferences(mainActivity);
     // Rounded logo, like the buttons
@@ -142,6 +152,16 @@ class NowPlayingCard {
   }
 
   void show() {
+    // Showing a past listen: back to the live track
+    if (shownListen != null) {
+      shownListen = null;
+      if (radio == null) {
+        hide();
+      } else {
+        refresh();
+      }
+      return;
+    }
     // Already open (e.g. Play after Pause): nothing to do, no fade again
     if ((radio == null) || isShowing()) {
       return;
@@ -156,6 +176,52 @@ class NowPlayingCard {
 
   void hide() {
     cardView.setVisibility(View.GONE);
+    shownListen = null;
+  }
+
+  // A listen from the history: artwork, track, album, stats, station, time, scrobbles
+  void showListen(@NonNull ListenHistory.Listen listen) {
+    shownListen = listen;
+    final int id = ++requestId;
+    if (!isShowing()) {
+      cardView.setVisibility(View.VISIBLE);
+      cardView.setAlpha(0f);
+      cardView.animate().alpha(1f).setDuration(150).start();
+    }
+    final Bitmap icon = HistoryFragment.getRadioIcon(mainActivity, listen.radioId);
+    setStation(icon, listen.radioName);
+    setLine(titleTextView, listen.title);
+    setLine(artistTextView, listen.artist);
+    setLine(timeTextView, mainActivity.getString(R.string.listened_at, HistoryFragment.formatTime(mainActivity, listen.time)));
+    setLine(scrobbledTextView, listen.scrobbledTo.isEmpty() ? null :
+      mainActivity.getString(R.string.scrobbled_to, String.join(", ", listen.scrobbledTo)));
+    final TrackInfo cached = ((listen.artist == null) || (listen.title == null)) ? null : TrackInfo.getCached(listen.artist, listen.title);
+    show(cached, null, icon);
+    if (listen.album != null) {
+      setLine(albumTextView, listen.album);
+    }
+    final String apiKey = sharedPreferences.getString(mainActivity.getString(R.string.key_lastfm_api_key), "").trim();
+    executor.execute(() -> {
+      final TrackInfo trackInfo = ((listen.artist == null) || (listen.title == null)) ? null :
+        TrackInfo.lookup(apiKey, listen.artist, listen.title);
+      final Bitmap artwork = TrackInfo.getBitmap((listen.artworkUrl != null) ? listen.artworkUrl :
+        ((trackInfo == null) ? null : trackInfo.artworkUrl));
+      handler.post(() -> {
+        if ((id == requestId) && (shownListen == listen)) {
+          show(trackInfo, artwork, icon);
+          if (listen.album != null) {
+            setLine(albumTextView, listen.album);
+          }
+        }
+      });
+    });
+  }
+
+  private void setStation(@NonNull Bitmap icon, @Nullable String name) {
+    final int iconSize = Math.round(24 * mainActivity.getResources().getDisplayMetrics().density);
+    stationTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(
+      new BitmapDrawable(mainActivity.getResources(), Bitmap.createScaledBitmap(icon, iconSize, iconSize, true)), null, null, null);
+    setLine(stationTextView, name);
   }
 
   void setRadio(@Nullable Radio radio) {
@@ -182,17 +248,15 @@ class NowPlayingCard {
   }
 
   private void refresh() {
-    if (radio == null) {
+    if ((radio == null) || (shownListen != null)) {
       return;
     }
+    setLine(timeTextView, null);
+    setLine(scrobbledTextView, null);
     final int id = ++requestId;
     final Bitmap icon = radio.getIcon();
     // Real radio logo before the station name
-    final int iconSize = Math.round(24 * mainActivity.getResources().getDisplayMetrics().density);
-    final BitmapDrawable stationIcon = new BitmapDrawable(mainActivity.getResources(),
-      Bitmap.createScaledBitmap(icon, iconSize, iconSize, true));
-    stationTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(stationIcon, null, null, null);
-    stationTextView.setText(radio.getName());
+    setStation(icon, radio.getName());
     final String[] parts = Scrobbler.split(information);
     final String artist = (parts == null) ? null : parts[0];
     final String title = (parts == null) ? (information.isEmpty() ? null : information) : parts[1];

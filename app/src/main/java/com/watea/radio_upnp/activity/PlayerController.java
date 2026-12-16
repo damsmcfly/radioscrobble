@@ -223,8 +223,8 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
         if (playInformations.isEmpty()) {
           mainActivity.tell(R.string.radio_no_playlist);
         } else {
-          fillPlaylist();
-          playlistPage.show();
+          // Shared history of all radios
+          mainActivity.showHistory();
           informationSelectPressUserHint.show();
         }
       }

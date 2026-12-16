@@ -93,9 +93,8 @@ public class MainActivity extends AppCompatActivity {
     new LinkedHashMap<>() {
       {
         put(R.id.nav_radios, MainFragment.class);
+        put(R.id.nav_history, HistoryFragment.class);
         put(R.id.nav_search, SearchFragment.class);
-        put(R.id.nav_add, ItemAddFragment.class);
-        put(R.id.nav_modify, ModifyFragment.class);
       }
     };
   private DrawerLayout drawerLayout;
@@ -360,6 +359,11 @@ public class MainActivity extends AppCompatActivity {
     if (getSupportActionBar() != null) {
       getSupportActionBar().setTitle(title);
     }
+  }
+
+  // History (bottom navigation, or tap on the player logo)
+  void showHistory() {
+    onBottomNavigationSelected(HistoryFragment.class);
   }
 
   // Back to the radio list (bottom navigation "Radios")
@@ -711,14 +715,13 @@ public class MainActivity extends AppCompatActivity {
 
   private void updateBottomNavigation(@NonNull MainActivityFragment mainActivityFragment) {
     final int selectedId;
-    if (mainActivityFragment instanceof MainFragment) {
+    if ((mainActivityFragment instanceof MainFragment) ||
+      (mainActivityFragment instanceof ModifyFragment) || (mainActivityFragment instanceof ItemModifyFragment)) {
       selectedId = R.id.nav_radios;
-    } else if (mainActivityFragment instanceof SearchRootFragment) {
+    } else if (mainActivityFragment instanceof HistoryFragment) {
+      selectedId = R.id.nav_history;
+    } else if ((mainActivityFragment instanceof SearchRootFragment) || (mainActivityFragment instanceof ItemAddFragment)) {
       selectedId = R.id.nav_search;
-    } else if (mainActivityFragment instanceof ItemAddFragment) {
-      selectedId = R.id.nav_add;
-    } else if ((mainActivityFragment instanceof ModifyFragment) || (mainActivityFragment instanceof ItemModifyFragment)) {
-      selectedId = R.id.nav_modify;
     } else if ((mainActivityFragment instanceof PageFragment) && (((PageFragment) mainActivityFragment).getPage() != null)) {
       //noinspection DataFlowIssue
       selectedId = ((PageFragment) mainActivityFragment).getPage().bottomNavigationId;

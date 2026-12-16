@@ -220,7 +220,10 @@ public class MainFragment extends MainActivityFragment {
   @Override
   boolean onMenuItemSelected(@NonNull MenuItem item) {
     final int id = item.getItemId();
-    if (id == R.id.action_preferred) {
+    if (id == R.id.action_edit) {
+      getMainActivity().setFragment(ModifyFragment.class);
+      return true;
+    } else if (id == R.id.action_preferred) {
       Radios.setPreferred(!Radios.isPreferred());
       setPreferredMenuItem();
       preferredRadiosUserHint.show();

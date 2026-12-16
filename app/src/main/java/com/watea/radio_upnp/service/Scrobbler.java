@@ -34,6 +34,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.watea.radio_upnp.R;
+import com.watea.radio_upnp.model.Radio;
 import com.watea.radio_upnp.model.Radios;
 
 import org.json.JSONArray;
@@ -74,6 +75,12 @@ public class Scrobbler {
   private long playedMs = 0;
   private long playingSince = -1;
   private boolean isScrobbled = false;
+  @NonNull
+  private String currentInformation = "";
+  @Nullable
+  private Radio currentRadio = null;
+  @Nullable
+  private ListenHistory.Listen currentListen = null;
   private final Runnable scrobbleRunnable = this::scrobbleIfDue;
 
 
@@ -200,16 +207,20 @@ public class Scrobbler {
   }
 
   // New stream information (main thread)
-  public void onInformation(@Nullable String information) {
+  public void onInformation(@Nullable Radio radio, @Nullable String information) {
     final String[] parts = split(information);
     final String newArtist = (parts == null) ? null : parts[0];
     final String newTitle = (parts == null) ? null : parts[1];
-    if ((newArtist != null) && newArtist.equals(artist) && newTitle.equals(title)) {
+    final String newInformation = (information == null) ? "" : information.trim();
+    if (newInformation.equals(currentInformation)) {
       return;
     }
-    // Previous track: scrobble if it was played long enough
+    // Previous track: scrobble if it was played long enough (credited to its own history entry)
     scrobbleIfDue();
     handler.removeCallbacks(scrobbleRunnable);
+    currentInformation = newInformation;
+    currentRadio = radio;
+    currentListen = null;
     artist = newArtist;
     title = newTitle;
     startSeconds = System.currentTimeMillis() / 1000;
@@ -219,6 +230,34 @@ public class Scrobbler {
       playingSince = System.currentTimeMillis();
       scheduleScrobble();
       sendNowPlaying();
+      recordListen();
+    }
+  }
+
+  // History entry for the current track, once, when it is actually playing
+  private void recordListen() {
+    if ((currentListen != null) || currentInformation.isEmpty()) {
+      return;
+    }
+    final ListenHistory history = ListenHistory.getInstance(context);
+    final ListenHistory.Listen listen = history.add(currentInformation, artist,
+      (title == null) ? currentInformation : title,
+      (currentRadio == null) ? null : currentRadio.getId(),
+      (currentRadio == null) ? null : currentRadio.getName());
+    currentListen = listen;
+    if ((artist != null) && (title != null)) {
+      final String trackArtist = artist;
+      final String trackTitle = title;
+      final String apiKey = pref(R.string.key_lastfm_api_key);
+      executor.execute(() -> {
+        final TrackInfo trackInfo = TrackInfo.lookup(apiKey, trackArtist, trackTitle);
+        handler.post(() -> {
+          listen.album = trackInfo.album;
+          listen.artworkUrl = trackInfo.artworkUrl;
+          listen.thumbnailUrl = trackInfo.thumbnailUrl;
+          history.changed();
+        });
+      });
     }
   }
 
@@ -229,6 +268,7 @@ public class Scrobbler {
       playingSince = now;
       scheduleScrobble();
       sendNowPlaying();
+      recordListen();
     } else if (!isPlaying && (playingSince >= 0)) {
       playedMs += now - playingSince;
       playingSince = -1;
@@ -252,12 +292,12 @@ public class Scrobbler {
       return;
     }
     isScrobbled = true;
-    send(artist, title, startSeconds);
+    send(artist, title, startSeconds, currentListen);
   }
 
   private void sendNowPlaying() {
     if ((artist != null) && (title != null)) {
-      send(artist, title, -1);
+      send(artist, title, -1, null);
     }
   }
 
@@ -285,6 +325,18 @@ public class Scrobbler {
     return ((string == null) || string.isEmpty()) ? null : string;
   }
 
+  // Scrobble done: noted on the history entry (main thread)
+  private void markScrobbled(@Nullable ListenHistory.Listen listen, @NonNull String platform) {
+    if (listen != null) {
+      handler.post(() -> {
+        if (!listen.scrobbledTo.contains(platform)) {
+          listen.scrobbledTo.add(platform);
+          ListenHistory.getInstance(context).changed();
+        }
+      });
+    }
+  }
+
   // Last result, shown on the Scrobbling page
   private void setStatus(int key, boolean isOk, @NonNull String text) {
     final String time = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(new java.util.Date());
@@ -297,7 +349,7 @@ public class Scrobbler {
   }
 
   // timestamp < 0: "now playing"
-  private void send(@NonNull String artist, @NonNull String title, long timestamp) {
+  private void send(@NonNull String artist, @NonNull String title, long timestamp, @Nullable ListenHistory.Listen listen) {
     final boolean isLastFm = sharedPreferences.getBoolean(context.getString(R.string.key_lastfm_enabled), false);
     final boolean isListenBrainz = sharedPreferences.getBoolean(context.getString(R.string.key_listenbrainz_enabled), false);
     final String apiKey = pref(R.string.key_lastfm_api_key);
@@ -333,6 +385,7 @@ public class Scrobbler {
             throw new Exception(answer.optInt("error") + ": " + answer.optString("message"));
           }
           setStatus(R.string.key_lastfm_status, true, what);
+          markScrobbled(listen, TrackInfo.LAST_FM);
         } catch (Exception exception) {
           Log.w(LOG_TAG, "Last.fm submission failed", exception);
           setStatus(R.string.key_lastfm_status, false, what + " — " + exception.getMessage());
@@ -365,6 +418,7 @@ public class Scrobbler {
             .put("payload", new JSONArray().put(listen));
           post(listenBrainzUrl + "submit-listens", body.toString(), "application/json", "Token " + token);
           setStatus(R.string.key_listenbrainz_status, true, what);
+          markScrobbled(listen, "ListenBrainz");
         } catch (Exception exception) {
           Log.w(LOG_TAG, "ListenBrainz submission failed", exception);
           setStatus(R.string.key_listenbrainz_status, false, what + " — " + exception.getMessage());
