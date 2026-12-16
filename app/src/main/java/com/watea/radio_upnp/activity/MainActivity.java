@@ -356,6 +356,12 @@ public class MainActivity extends AppCompatActivity {
     drawerLayout.setDrawerLockMode(isMainFragment ? DrawerLayout.LOCK_MODE_UNLOCKED : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
   }
 
+  void setToolbarTitle(int title) {
+    if (getSupportActionBar() != null) {
+      getSupportActionBar().setTitle(title);
+    }
+  }
+
   // Back to the radio list (bottom navigation "Radios")
   void showRadios() {
     onBottomNavigationSelected(MainFragment.class);
@@ -597,6 +603,11 @@ public class MainActivity extends AppCompatActivity {
     }
     final FragmentManager fragmentManager = getSupportFragmentManager();
     executePendingTransactions();
+    // The screen may step back internally first
+    final Fragment currentFragment = getCurrentFragment();
+    if ((currentFragment instanceof MainActivityFragment) && ((MainActivityFragment) currentFragment).onBack()) {
+      return;
+    }
     if (fragmentManager.getBackStackEntryCount() > 0) {
       if (!fragmentManager.isStateSaved()) {
         fragmentManager.popBackStackImmediate();

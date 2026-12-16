@@ -46,23 +46,46 @@
                 android:id="@+id/country_spinner"
                 style="@style/FormDropdown" />
 
-            <TextView
-                style="@style/SettingsSection"
-                android:layout_marginTop="16dp"
-                android:text="@string/search_tag" />
+            <!-- Genre and quality on one line -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
-            <Spinner
-                android:id="@+id/radio_tag_spinner"
-                style="@style/FormDropdown" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-            <TextView
-                style="@style/SettingsSection"
-                android:layout_marginTop="16dp"
-                android:text="@string/search_bitrate" />
+                    <TextView
+                        style="@style/SettingsSection"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/search_tag" />
 
-            <Spinner
-                android:id="@+id/rate_spinner"
-                style="@style/FormDropdown" />
+                    <Spinner
+                        android:id="@+id/radio_tag_spinner"
+                        style="@style/FormDropdown" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingsSection"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/search_bitrate" />
+
+                    <Spinner
+                        android:id="@+id/rate_spinner"
+                        style="@style/FormDropdown" />
+                </LinearLayout>
+            </LinearLayout>
 
             <Button
                 android:id="@+id/search_button"

@@ -67,6 +67,10 @@ public abstract class SearchRootFragment extends MainActivityFragment {
   private Future<?> currentSearchFuture;
   private RadiosSearchAdapter radiosSearchAdapter;
   private boolean isServerAvailable;
+  private View formContainer;
+  private View resultsContainer;
+  private View resultsProgressBar;
+  private boolean isShowingResults = false;
 
   @Override
   public void onResume() {
@@ -116,11 +120,6 @@ public abstract class SearchRootFragment extends MainActivityFragment {
   }
 
   @Override
-  int getTitle() {
-    return R.string.title_search;
-  }
-
-  @Override
   int getFloatingActionButtonResource() {
     return R.drawable.ic_search_white_24dp;
   }
@@ -132,9 +131,12 @@ public abstract class SearchRootFragment extends MainActivityFragment {
     radiosRecyclerView.setLayoutManager(new LinearLayoutManager(view.getContext()));
     defaultFrameLayout = view.findViewById(R.id.default_frame_layout);
     assert getContext() != null;
-    final ViewGroup formContainer = view.findViewById(R.id.search_form_container);
-    final View searchView = LayoutInflater.from(getContext()).inflate(viewId, formContainer, false);
-    formContainer.addView(searchView);
+    final ViewGroup formViewGroup = view.findViewById(R.id.search_form_container);
+    formContainer = formViewGroup;
+    resultsContainer = view.findViewById(R.id.search_results_container);
+    resultsProgressBar = view.findViewById(R.id.results_progress_bar);
+    final View searchView = LayoutInflater.from(getContext()).inflate(viewId, formViewGroup, false);
+    formViewGroup.addView(searchView);
     progressBar = searchView.findViewById(R.id.progressBar);
     searchButton = searchView.findViewById(R.id.search_button);
     searchButton.setOnClickListener(v -> {
@@ -157,9 +159,9 @@ public abstract class SearchRootFragment extends MainActivityFragment {
 
   void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
     menuInflater.inflate(R.menu.menu_search, menu);
-    // "OK" only makes sense once something is checked
-    menu.findItem(R.id.action_all).setVisible(radiosSearchAdapter.hasRadios());
-    menu.findItem(R.id.action_done).setVisible(!radiosSearchAdapter.getSelectedRadios().isEmpty());
+    // Results page only; "OK" once something is checked
+    menu.findItem(R.id.action_all).setVisible(isShowingResults && radiosSearchAdapter.hasRadios());
+    menu.findItem(R.id.action_done).setVisible(isShowingResults && !radiosSearchAdapter.getSelectedRadios().isEmpty());
   }
 
   boolean onMenuItemSelected(@NonNull MenuItem item) {
@@ -175,10 +177,38 @@ public abstract class SearchRootFragment extends MainActivityFragment {
     return false;
   }
 
+  @Override
+  int getTitle() {
+    return isShowingResults ? R.string.title_search_results : R.string.title_search;
+  }
+
+  // Back on the results page returns to the form
+  @Override
+  boolean onBack() {
+    if (isShowingResults) {
+      cancelSearch();
+      showResults(false);
+      return true;
+    }
+    return false;
+  }
+
+  private void showResults(boolean isResults) {
+    isShowingResults = isResults;
+    formContainer.setVisibility(isResults ? View.GONE : View.VISIBLE);
+    resultsContainer.setVisibility(isResults ? View.VISIBLE : View.GONE);
+    getMainActivity().setToolbarTitle(getTitle());
+    if (getActivity() != null) {
+      getActivity().invalidateOptionsMenu();
+    }
+  }
+
   private void search() {
     final int currentSession = ++searchSessionId;
     radiosSearchAdapter.clear();
     defaultFrameLayout.setVisibility(View.GONE);
+    showResults(true);
+    resultsProgressBar.setVisibility(View.VISIBLE);
     tell(R.string.wait_search);
     cancelSearch();
     currentSearchFuture = searchExecutor.submit(() -> {
@@ -186,7 +216,10 @@ public abstract class SearchRootFragment extends MainActivityFragment {
       try {
         stations = getStations();
       } catch (IOException | JSONException exception) {
-        protectedRunOnUiThread(() -> tell(R.string.radio_search_failure));
+        protectedRunOnUiThread(() -> {
+          resultsProgressBar.setVisibility(View.GONE);
+          tell(R.string.radio_search_failure);
+        });
         return;
       }
       for (int i = 0; i < stations.length(); i++) {
@@ -209,6 +242,9 @@ public abstract class SearchRootFragment extends MainActivityFragment {
         }
       }
       protectedRunOnUiThread(() -> {
+        if (currentSession == searchSessionId) {
+          resultsProgressBar.setVisibility(View.GONE);
+        }
         final boolean isEmpty = (currentSession == searchSessionId) && (radiosSearchAdapter.getItemCount() == 0);
         defaultFrameLayout.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         tell(isEmpty ? R.string.no_radio_found : R.string.search_done);

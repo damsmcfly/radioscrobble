@@ -305,8 +305,8 @@ public class SearchFragment extends SearchRootFragment {
     @NonNull List<String> list,
     int key) {
     spinner.setAdapter(arrayAdapter);
-    final int position = list.indexOf(getSharedPreferences().getString(getString(key), ""));
-    spinner.setSelection(Math.max(position, 0));
+    // Each visit starts with an empty form
+    spinner.setSelection(0);
   }
 
   private static class RadioBrowserClient {

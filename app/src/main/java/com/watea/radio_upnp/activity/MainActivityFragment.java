@@ -118,6 +118,11 @@ public abstract class MainActivityFragment extends Fragment {
 
   abstract int getFloatingActionButtonResource();
 
+  // Back handled inside the screen (e.g. results -> form); true if consumed
+  boolean onBack() {
+    return false;
+  }
+
   // Floating button is only used where no other place fits
   boolean hasFloatingActionButton() {
     return false;

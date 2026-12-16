@@ -230,4 +230,5 @@
     <string name="scrobble_not_set_up">Enabled but not set up (connect / token missing)</string>
     <string name="scrobble_last">Last submission: %1$s</string>
     <string name="scrobble_none_yet">No submission yet</string>
+    <string name="title_search_results">Results</string>
 </resources>
