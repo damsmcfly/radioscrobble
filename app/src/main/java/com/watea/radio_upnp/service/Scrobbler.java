@@ -349,7 +349,7 @@ public class Scrobbler {
   }
 
   // timestamp < 0: "now playing"
-  private void send(@NonNull String artist, @NonNull String title, long timestamp, @Nullable ListenHistory.Listen listen) {
+  private void send(@NonNull String artist, @NonNull String title, long timestamp, @Nullable ListenHistory.Listen historyListen) {
     final boolean isLastFm = sharedPreferences.getBoolean(context.getString(R.string.key_lastfm_enabled), false);
     final boolean isListenBrainz = sharedPreferences.getBoolean(context.getString(R.string.key_listenbrainz_enabled), false);
     final String apiKey = pref(R.string.key_lastfm_api_key);
@@ -385,7 +385,7 @@ public class Scrobbler {
             throw new Exception(answer.optInt("error") + ": " + answer.optString("message"));
           }
           setStatus(R.string.key_lastfm_status, true, what);
-          markScrobbled(listen, TrackInfo.LAST_FM);
+          markScrobbled(historyListen, TrackInfo.LAST_FM);
         } catch (Exception exception) {
           Log.w(LOG_TAG, "Last.fm submission failed", exception);
           setStatus(R.string.key_lastfm_status, false, what + " — " + exception.getMessage());
@@ -418,7 +418,7 @@ public class Scrobbler {
             .put("payload", new JSONArray().put(listen));
           post(listenBrainzUrl + "submit-listens", body.toString(), "application/json", "Token " + token);
           setStatus(R.string.key_listenbrainz_status, true, what);
-          markScrobbled(listen, "ListenBrainz");
+          markScrobbled(historyListen, "ListenBrainz");
         } catch (Exception exception) {
           Log.w(LOG_TAG, "ListenBrainz submission failed", exception);
           setStatus(R.string.key_listenbrainz_status, false, what + " — " + exception.getMessage());
