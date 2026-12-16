@@ -31,6 +31,7 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.MotionEvent;
@@ -52,6 +53,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -71,6 +73,7 @@ import com.watea.radio_upnp.service.NetworkProxy;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
@@ -199,6 +202,10 @@ public class MainActivity extends AppCompatActivity {
     for (final Map.Entry<Integer, Class<? extends Fragment>> entry : BOTTOM_NAVIGATION_FRAGMENTS.entrySet()) {
       findViewById(entry.getKey()).setOnClickListener(v -> onBottomNavigationSelected(entry.getValue()));
     }
+    // No system back gesture on the arrow: a tap with a slight horizontal slide would be lost
+    findViewById(R.id.actionbar).addOnLayoutChangeListener(
+      (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+        ViewCompat.setSystemGestureExclusionRects(v, List.of(new Rect(0, 0, v.getHeight(), v.getHeight()))));
     // Alarm
     alarmController = new AlarmController(this);
     // Import/export
@@ -369,6 +376,11 @@ public class MainActivity extends AppCompatActivity {
 
   @NonNull
   Fragment setFragment(@NonNull Class<? extends Fragment> fragmentClass) {
+    final Fragment currentFragment = getCurrentFragment();
+    // Double tap: do not stack the same screen twice
+    if (fragmentClass.isInstance(currentFragment)) {
+      return currentFragment;
+    }
     final Fragment fragment;
     try {
       fragment = fragmentClass.getConstructor().newInstance();
