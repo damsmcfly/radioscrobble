@@ -37,7 +37,7 @@
         android:paddingTop="10dp"
         android:paddingBottom="8dp"
         android:singleLine="true"
-        android:text="@string/nav_history"
+        android:text="@string/title_history"
         android:textColor="@color/bottom_nav_item"
         android:textSize="11sp"
         app:drawableTint="@color/bottom_nav_item"
