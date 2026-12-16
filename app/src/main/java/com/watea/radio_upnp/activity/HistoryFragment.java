@@ -28,12 +28,18 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -41,6 +47,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -51,6 +60,7 @@ import com.watea.radio_upnp.service.ListenHistory;
 import com.watea.radio_upnp.service.TrackInfo;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -140,6 +150,82 @@ public class HistoryFragment extends MainActivityFragment {
       }
     };
     recyclerView.setAdapter(adapter);
+    // Muted separators between rows
+    final DividerItemDecoration divider = new DividerItemDecoration(view.getContext(), DividerItemDecoration.VERTICAL);
+    final Drawable separator = ContextCompat.getDrawable(view.getContext(), R.drawable.list_separator);
+    if (separator != null) {
+      divider.setDrawable(separator);
+    }
+    recyclerView.addItemDecoration(divider);
+    // Swipe right deletes a listen; red background and trash icon while swiping
+    new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.RIGHT) {
+      private final Paint paint = new Paint();
+      @Nullable
+      private final Drawable trash = ContextCompat.getDrawable(view.getContext(), R.drawable.ic_delete_white_24dp);
+
+      @Override
+      public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
+        return false;
+      }
+
+      @Override
+      public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+        final int position = viewHolder.getBindingAdapterPosition();
+        if ((position < 0) || (position >= listens.size())) {
+          return;
+        }
+        final ListenHistory.Listen listen = listens.remove(position);
+        if (adapter != null) {
+          adapter.notifyItemRemoved(position);
+        }
+        final ListenHistory history = ListenHistory.getInstance(requireContext());
+        history.remove(listen);
+        getMainActivity().tellWithAction(R.string.listen_deleted, R.string.action_undo,
+          () -> history.restore(Collections.singletonList(listen)));
+      }
+
+      @Override
+      public void onChildDraw(@NonNull Canvas canvas, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder,
+                              float dX, float dY, int actionState, boolean isCurrentlyActive) {
+        if (dX > 0) {
+          final View itemView = viewHolder.itemView;
+          paint.setColor(0xFFC62828);
+          canvas.drawRect(itemView.getLeft(), itemView.getTop(), itemView.getLeft() + dX, itemView.getBottom(), paint);
+          if (trash != null) {
+            final int size = trash.getIntrinsicWidth();
+            final int margin = Math.round(20 * itemView.getResources().getDisplayMetrics().density);
+            final int top = itemView.getTop() + (itemView.getHeight() - size) / 2;
+            final int left = itemView.getLeft() + margin;
+            // Shown once the row has moved enough to uncover it
+            if (dX > margin) {
+              trash.setBounds(left, top, left + size, top + size);
+              trash.draw(canvas);
+            }
+          }
+        }
+        super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+      }
+    }).attachToRecyclerView(recyclerView);
+  }
+
+  @Override
+  void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+    menuInflater.inflate(R.menu.menu_history, menu);
+  }
+
+  // Delete all, with Undo
+  @Override
+  boolean onMenuItemSelected(@NonNull MenuItem item) {
+    if (item.getItemId() == R.id.action_clear_history) {
+      final ListenHistory history = ListenHistory.getInstance(requireContext());
+      final List<ListenHistory.Listen> deleted = history.getListens();
+      if (!deleted.isEmpty()) {
+        history.clear();
+        getMainActivity().tellWithAction(R.string.history_cleared, R.string.action_undo, () -> history.restore(deleted));
+      }
+      return true;
+    }
+    return false;
   }
 
   private void reload() {

@@ -197,7 +197,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     this.mainActivity = mainActivity;
     this.sleepController = sleepController;
     playerBarView = view;
-    nowPlayingCard = new NowPlayingCard(mainActivity, view.findViewById(R.id.expand_image_button));
+    nowPlayingCard = new NowPlayingCard(mainActivity);
     // Build alert dialogs
     playLongPressUserHint = new UserHint(mainActivity, R.string.key_play_long_press_got_it, R.string.play_long_press);
     informationPressUserHint = new UserHint(mainActivity, R.string.key_information_press_got_it, R.string.information_press, 40);
@@ -208,28 +208,10 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     playlistPage = new Page(mainActivity, R.string.title_playlist).setView(playlistLinearLayout);
     // Create view
     albumArtImageView = view.findViewById(R.id.album_art_image_view);
-    albumArtImageView.setOnClickListener(v -> {
-      if (mediaController == null) { // Should not happen
-        mainActivity.tell(R.string.radio_connection_waiting);
-      } else {
-        playInformations.clear();
-        final MediaMetadata metadata = mediaController.getMediaMetadata();
-        if (metadata.extras != null) {
-          final String playInformation = metadata.extras.getString(RadioPlayer.PLAYLIST);
-          if (playInformation != null) {
-            playInformations.addAll(RadioPlayer.getPlaylist(playInformation));
-          }
-        }
-        if (playInformations.isEmpty()) {
-          mainActivity.tell(R.string.radio_no_playlist);
-        } else {
-          // Shared history of all radios
-          mainActivity.showHistory();
-          informationSelectPressUserHint.show();
-        }
-      }
-    });
+    // Logo and track information open / close the full now-playing card
+    albumArtImageView.setOnClickListener(v -> nowPlayingCard.toggle());
     playedRadioLinearLayout = view.findViewById(R.id.played_radio_linear_layout);
+    playedRadioLinearLayout.setOnClickListener(v -> nowPlayingCard.toggle());
     playedRadioNameTextView = view.findViewById(R.id.played_radio_name_text_view);
     playedRadioNameTextView.setSelected(true); // For scrolling
     playedRadioInformationTextView = view.findViewById(R.id.played_radio_information_text_view);

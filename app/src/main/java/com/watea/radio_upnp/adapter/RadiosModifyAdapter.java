@@ -75,13 +75,14 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
     ViewHolder(@NonNull View itemView) {
       super(itemView, R.id.row_modify_radio_text_view);
       preferredImageButton = itemView.findViewById(R.id.row_radio_preferred_image_button);
-      preferredImageButton.setOnClickListener(v -> ((Radios) getRadios()).setPreferred(radio, !radio.isPreferred()));
+      // Edit icon: same as tapping the row, opens the station's edit page
+      preferredImageButton.setOnClickListener(v -> listener.onClick(radio));
     }
 
     @Override
     void setView(@NonNull Radio radio) {
       super.setView(radio);
-      preferredImageButton.setImageResource(UiUtils.getStarResource(this.radio.isPreferred()));
+      preferredImageButton.setContentDescription(radioTextView.getContext().getString(R.string.title_item_modify));
     }
   }
 

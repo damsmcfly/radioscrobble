@@ -218,4 +218,7 @@
     <string name="action_add_url">Ajouter par URL</string>
     <string name="listened_at">Écouté à %1$s</string>
     <string name="scrobbled_to">Scrobblé sur %1$s</string>
+    <string name="action_clear_history">Supprimer tout l\'historique</string>
+    <string name="history_cleared">Historique supprimé</string>
+    <string name="listen_deleted">Écoute supprimée</string>
 </resources>

@@ -135,11 +135,11 @@ class SettingsController {
     final int[] colors = mainActivity.getResources().getIntArray(R.array.accent_colors);
     final int selected = sharedPreferences.getInt(mainActivity.getString(R.string.key_accent_color), DEFAULT_ACCENT_INDEX);
     final float density = mainActivity.getResources().getDisplayMetrics().density;
-    final int size = Math.round(42 * density);
+    final int size = Math.round(36 * density);
     final int margin = Math.round(5 * density);
     LinearLayout row = null;
     for (int i = 0; i < colors.length; i++) {
-      if ((i % 6) == 0) {
+      if ((i % 7) == 0) {
         row = new LinearLayout(mainActivity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         accentContainer.addView(row);

@@ -49,6 +49,8 @@ import java.util.concurrent.Executors;
 // Used from the main thread; disk writes happen on a background thread.
 public final class ListenHistory {
   public static final int MAX_LISTENS = 500;
+  // Same track again within this delay (e.g. back to the first radio): not a new listen
+  private static final long SAME_TRACK_GAP_MS = 10 * 60 * 1000;
   private static final String LOG_TAG = ListenHistory.class.getSimpleName();
   private static final String FILE_NAME = "listen_history.json";
   @Nullable
@@ -99,8 +101,17 @@ public final class ListenHistory {
   @NonNull
   public Listen add(@NonNull String information, @Nullable String artist, @Nullable String title,
                     @Nullable String radioId, @Nullable String radioName) {
+    final long now = System.currentTimeMillis();
+    for (final Listen recent : listens) {
+      if (now - recent.time > SAME_TRACK_GAP_MS) {
+        break;
+      }
+      if (recent.information.equalsIgnoreCase(information)) {
+        return recent;
+      }
+    }
     final Listen listen = new Listen();
-    listen.time = System.currentTimeMillis();
+    listen.time = now;
     listen.information = information;
     listen.artist = artist;
     listen.title = title;
@@ -112,6 +123,31 @@ public final class ListenHistory {
     }
     changed();
     return listen;
+  }
+
+  public void remove(@NonNull Listen listen) {
+    if (listens.remove(listen)) {
+      changed();
+    }
+  }
+
+  public void clear() {
+    listens.clear();
+    changed();
+  }
+
+  // Undo: put listens back, newest first
+  public void restore(@NonNull List<Listen> restored) {
+    for (final Listen listen : restored) {
+      if (!listens.contains(listen)) {
+        listens.add(listen);
+      }
+    }
+    listens.sort((a, b) -> Long.compare(b.time, a.time));
+    while (listens.size() > MAX_LISTENS) {
+      listens.remove(listens.size() - 1);
+    }
+    changed();
   }
 
   // A listen was completed (album, artwork, scrobbles)

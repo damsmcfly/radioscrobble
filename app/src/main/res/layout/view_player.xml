@@ -26,6 +26,7 @@
 
     <LinearLayout
         android:id="@+id/played_radio_linear_layout"
+        android:background="?attr/selectableItemBackground"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
@@ -64,20 +65,6 @@
             android:textSize="11sp" />
 
     </LinearLayout>
-
-    <!-- Opens / closes the full now-playing card -->
-    <ImageButton
-        android:id="@+id/expand_image_button"
-        android:layout_width="40dp"
-        android:layout_height="56dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/now_playing"
-        android:paddingHorizontal="9dp"
-        android:paddingVertical="18dp"
-        android:scaleType="fitCenter"
-        android:visibility="gone"
-        app:srcCompat="@drawable/ic_info_outline_white_24dp"
-        app:tint="?attr/barForeground" />
 
     <!-- Favourite toggle (heart, distinct from the list filter) -->
     <ImageButton

@@ -11,7 +11,7 @@
         <item name="android:textColorHighlight">?attr/appAccent</item>
         <item name="colorControlActivated">?attr/appAccent</item>
         <item name="android:textColorHint">@color/hint_text</item>
-        <item name="android:listDivider">?attr/appAccent</item>
+        <item name="android:listDivider">?attr/barButtonColor</item>
         <item name="mediaRouteTheme">@style/MediaRouterTheme</item>
         <item name="drawerArrowStyle">@style/BarDrawerArrow</item>
     </style>

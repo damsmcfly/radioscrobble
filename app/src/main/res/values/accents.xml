@@ -13,6 +13,8 @@
     <color name="accent_olive">#827717</color>
     <color name="accent_brown">#6D4C41</color>
     <color name="accent_slate">#455A64</color>
+    <color name="accent_grey">#808080</color>
+    <color name="accent_graphite">#555555</color>
     <style name="AccentOverlay.Orange" parent="">
         <item name="appAccent">@color/accent_orange</item>
     </style>
@@ -49,6 +51,12 @@
     <style name="AccentOverlay.Slate" parent="">
         <item name="appAccent">@color/accent_slate</item>
     </style>
+    <style name="AccentOverlay.Grey" parent="">
+        <item name="appAccent">@color/accent_grey</item>
+    </style>
+    <style name="AccentOverlay.Graphite" parent="">
+        <item name="appAccent">@color/accent_graphite</item>
+    </style>
     <array name="accent_overlays">
         <item>@style/AccentOverlay.Orange</item>
         <item>@style/AccentOverlay.Red</item>
@@ -62,6 +70,8 @@
         <item>@style/AccentOverlay.Olive</item>
         <item>@style/AccentOverlay.Brown</item>
         <item>@style/AccentOverlay.Slate</item>
+        <item>@style/AccentOverlay.Grey</item>
+        <item>@style/AccentOverlay.Graphite</item>
     </array>
     <array name="accent_colors">
         <item>@color/accent_orange</item>
@@ -76,5 +86,7 @@
         <item>@color/accent_olive</item>
         <item>@color/accent_brown</item>
         <item>@color/accent_slate</item>
+        <item>@color/accent_grey</item>
+        <item>@color/accent_graphite</item>
     </array>
 </resources>

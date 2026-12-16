@@ -88,7 +88,7 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         app:headerLayout="@layout/header_navigation"
-        app:itemIconTint="@color/nav_item"
+        app:itemIconTint="@color/nav_item_icon"
         app:itemTextColor="@color/nav_item"
         app:menu="@menu/menu_navigation" />
 

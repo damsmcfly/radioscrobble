@@ -237,4 +237,7 @@
     <string name="action_add_url">Add from URL</string>
     <string name="listened_at">Listened at %1$s</string>
     <string name="scrobbled_to">Scrobbled to %1$s</string>
+    <string name="action_clear_history">Delete all history</string>
+    <string name="history_cleared">History deleted</string>
+    <string name="listen_deleted">Listen deleted</string>
 </resources>

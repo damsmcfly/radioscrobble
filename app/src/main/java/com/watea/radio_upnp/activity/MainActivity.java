@@ -349,9 +349,6 @@ public class MainActivity extends AppCompatActivity {
     final boolean isMainFragment = mainActivityFragment instanceof MainFragment;
     drawerToggle.setDrawerIndicatorEnabled(isMainFragment);
     toolbar.post(this::attachNavigationTouch);
-    if (!isMainFragment) {
-      drawerLayout.closeDrawer(GravityCompat.START, false);
-    }
     drawerLayout.setDrawerLockMode(isMainFragment ? DrawerLayout.LOCK_MODE_UNLOCKED : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
   }
 
@@ -485,6 +482,14 @@ public class MainActivity extends AppCompatActivity {
     }
   }
 
+  // Short message with an action (e.g. Undo)
+  void tellWithAction(int message, int action, @NonNull Runnable onAction) {
+    final Snackbar snackbar = Snackbar.make(getWindow().getDecorView().getRootView(), message, Snackbar.LENGTH_LONG)
+      .setAction(action, view -> onAction.run());
+    snackbar.setActionTextColor(UiUtils.getThemeAttributeColor(this, R.attr.appAccent));
+    tell(snackbar);
+  }
+
   // Message that stays until acted on or swiped (no pop-up)
   @NonNull
   Snackbar hint(@NonNull String message, int action, @NonNull Runnable onAction) {
@@ -552,8 +557,7 @@ public class MainActivity extends AppCompatActivity {
         }
       }
     }
-    // Closed at once: a drawer still sliding when the page locks it would swallow taps
-    drawerLayout.closeDrawer(GravityCompat.START, false);
+    drawerLayout.closeDrawer(GravityCompat.START);
     // Only fragment destinations stay checked
     return FRAGMENT_MENU_IDS.containsValue(id);
   }

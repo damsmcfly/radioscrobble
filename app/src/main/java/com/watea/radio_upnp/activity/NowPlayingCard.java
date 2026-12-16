@@ -72,8 +72,6 @@ class NowPlayingCard {
   @NonNull
   private final View cardView;
   @NonNull
-  private final ImageButton expandImageButton;
-  @NonNull
   private final ImageView backgroundImageView;
   @NonNull
   private final ImageView logoImageView;
@@ -110,9 +108,8 @@ class NowPlayingCard {
   private int requestId = 0;
 
 
-  NowPlayingCard(@NonNull MainActivity mainActivity, @NonNull ImageButton expandImageButton) {
+  NowPlayingCard(@NonNull MainActivity mainActivity) {
     this.mainActivity = mainActivity;
-    this.expandImageButton = expandImageButton;
     cardView = mainActivity.findViewById(R.id.now_playing_card);
     backgroundImageView = cardView.findViewById(R.id.now_playing_background);
     logoImageView = cardView.findViewById(R.id.now_playing_logo);
@@ -131,7 +128,6 @@ class NowPlayingCard {
     logoBackground.setCornerRadius(5 * mainActivity.getResources().getDisplayMetrics().density);
     logoImageView.setClipToOutline(true);
     logoImageView.setBackground(logoBackground);
-    expandImageButton.setOnClickListener(v -> toggle());
   }
 
   boolean isShowing() {
@@ -169,8 +165,6 @@ class NowPlayingCard {
     cardView.setVisibility(View.VISIBLE);
     cardView.setAlpha(0f);
     cardView.animate().alpha(1f).setDuration(150).start();
-    // Info button available once the card has been opened
-    expandImageButton.setVisibility(View.VISIBLE);
     refresh();
   }
 
@@ -230,7 +224,6 @@ class NowPlayingCard {
       information = "";
       if (radio == null) {
         hide();
-        expandImageButton.setVisibility(View.GONE);
       } else if (isShowing()) {
         refresh();
       }

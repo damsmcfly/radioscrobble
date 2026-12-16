@@ -31,7 +31,7 @@
             android:layout_toStartOf="@+id/row_modify_radio_move_image_button"
             android:contentDescription="@string/preferred"
             android:gravity="center"
-            app:srcCompat="@drawable/ic_favorite_border_white_24dp"
+            app:srcCompat="@drawable/ic_edit_white_24dp"
             app:tint="?android:attr/textColorPrimary" />
 
         <ImageButton
@@ -50,6 +50,6 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?attr/appAccent" />
+        android:background="?attr/barButtonColor" />
 
 </LinearLayout>
