@@ -87,7 +87,8 @@ class NotificationChannels {
   // and its importance is lowered, unless user has changed it.
   @NonNull
   static String create(@NonNull Context context, @NonNull String tag, int nameId, int descriptionId, int importance) {
-    final String id = context.getString(R.string.app_name) + "." + tag;
+    // Fixed prefix: renaming the app must not create new channels
+    final String id = "RadioUpnp." + tag;
     final NotificationChannel notificationChannel = new NotificationChannel(id, context.getString(nameId), importance);
     notificationChannel.setDescription(context.getString(descriptionId)); // User-visible
     notificationChannel.enableLights(true);

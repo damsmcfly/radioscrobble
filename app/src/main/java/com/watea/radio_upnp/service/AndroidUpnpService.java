@@ -56,6 +56,8 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 public class AndroidUpnpService extends android.app.Service {
+  // Fixed storage name: independent of the displayed app name
+  private static final String PREFERENCES_NAME = "RadioUpnp";
   private static final String LOG_TAG = AndroidUpnpService.class.getSimpleName();
   private static final String DEVICE = "urn:schemas-upnp-org:device:MediaRenderer:";
   private static final String DEVICE_VERSION = "1";
@@ -193,7 +195,7 @@ public class AndroidUpnpService extends android.app.Service {
 
     public void setSelectedDeviceIdentity(@Nullable String selectedDeviceIdentity) {
       final Device previousDevice = getSelectedDevice();
-      final SharedPreferences sharedPreferences = getSharedPreferences(getString(R.string.app_name), Context.MODE_PRIVATE);
+      final SharedPreferences sharedPreferences = getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
       sharedPreferences.edit().putString(getString(R.string.key_selected_device), selectedDeviceIdentity).apply();
       broadcaster.onSelectedDeviceChange(previousDevice, getSelectedDevice());
     }
@@ -201,7 +203,7 @@ public class AndroidUpnpService extends android.app.Service {
     // Returns null if no device is persisted or if the persisted identity is no longer known
     @Nullable
     public Device getSelectedDevice() {
-      final String selectedDeviceIdentity = getSharedPreferences(getString(R.string.app_name), Context.MODE_PRIVATE).getString(getString(R.string.key_selected_device), null);
+      final String selectedDeviceIdentity = getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).getString(getString(R.string.key_selected_device), null);
       return (selectedDeviceIdentity == null) ? null : devices.get(selectedDeviceIdentity);
     }
 

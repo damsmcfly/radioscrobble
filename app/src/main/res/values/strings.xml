@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">RadioUpnp</string>
+    <string name="app_name" translatable="false">radioscrobble</string>
     <string name="radio_service_description">Streams radio for RadioUpnp app</string>
     <string name="upnp_service_description">Handles UPnP/DLNA devices for RadioUpnp app</string>
     <string name="alarm_service_description">Handles alarms for RadioUpnp app</string>
