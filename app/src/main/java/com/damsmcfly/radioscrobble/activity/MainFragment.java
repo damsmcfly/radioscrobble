@@ -37,8 +37,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
+import java.util.List;
+
 import androidx.annotation.NonNull;
 import androidx.core.view.MenuItemCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -48,6 +51,7 @@ import com.damsmcfly.radioscrobble.BuildConfig;
 import com.damsmcfly.radioscrobble.R;
 import com.damsmcfly.radioscrobble.adapter.UiUtils;
 import com.damsmcfly.radioscrobble.adapter.RadiosMainAdapter;
+import com.damsmcfly.radioscrobble.adapter.SectionIndexView;
 import com.damsmcfly.radioscrobble.cast.CastManager;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.Radios;
@@ -85,6 +89,10 @@ public class MainFragment extends MainActivityFragment {
   private FrameLayout defaultFrameLayout;
   private MenuItem upnpMenuItem;
   private MenuItem preferredMenuItem;
+  @Nullable
+  private MenuItem editMenuItem;
+  @Nullable
+  private SectionIndexView sectionIndexView;
   private UserHint radioLongPressUserHint;
   private UserHint dlnaEnableUserHint;
   private UserHint preferredRadiosUserHint;
@@ -101,6 +109,18 @@ public class MainFragment extends MainActivityFragment {
     // Layout (tile/row) may have changed in the Settings page
     if (radiosRecyclerView != null) {
       setLayoutManager();
+    }
+    updateSectionIndex();
+  }
+
+  @Override
+  public void onDestroyView() {
+    super.onDestroyView();
+    // Index belongs to this screen only
+    if (sectionIndexView != null) {
+      sectionIndexView.setListener(null);
+      sectionIndexView.setVisibility(View.GONE);
+      sectionIndexView = null;
     }
   }
 
@@ -172,6 +192,11 @@ public class MainFragment extends MainActivityFragment {
       radiosMainAdapterListener,
       getMainActivity().getPlayerController(),
       getMainActivity()::isTileLayout);
+    // A-Z index of the whole list
+    sectionIndexView = getMainActivity().findViewById(R.id.section_index_view);
+    sectionIndexView.setListener(this::scrollToSection);
+    radiosMainAdapter.setSectionsListener(this::updateSectionIndex);
+    updateSectionIndex();
     // Build alert dialogs
     radioLongPressUserHint = new UserHint(getMainActivity(), R.string.key_radio_long_press_got_it, R.string.radio_long_press, 2);
     dlnaEnableUserHint = new UserHint(getMainActivity(), R.string.key_dlna_enable_got_it, R.string.dlna_enable);
@@ -182,10 +207,22 @@ public class MainFragment extends MainActivityFragment {
   void setLayoutManager() {
     final int tileSize = getResources().getDimensionPixelSize(R.dimen.tile_size);
     final int margin = getResources().getDimensionPixelSize(R.dimen.app_horizontal_margin);
-    radiosRecyclerView.setPadding(margin, margin, margin, margin);
-    radiosRecyclerView.setLayoutManager(getMainActivity().isTileLayout() ?
-      new VarColumnGridLayoutManager(getContext(), tileSize) :
-      new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
+    // Room for the A-Z index on the whole list
+    final int endPadding = margin + (Radios.isPreferred() ? 0 : getResources().getDimensionPixelSize(R.dimen.section_index_width));
+    radiosRecyclerView.setPaddingRelative(margin, margin, endPadding, margin);
+    if (getMainActivity().isTileLayout()) {
+      final GridLayoutManager gridLayoutManager = new VarColumnGridLayoutManager(getContext(), tileSize);
+      // Letter headings take a whole row
+      gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+        @Override
+        public int getSpanSize(int position) {
+          return ((radiosMainAdapter != null) && radiosMainAdapter.isSection(position)) ? gridLayoutManager.getSpanCount() : 1;
+        }
+      });
+      radiosRecyclerView.setLayoutManager(gridLayoutManager);
+    } else {
+      radiosRecyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
+    }
     if (radiosMainAdapter != null) {
       radiosMainAdapter.notifyDataSetChanged();
     }
@@ -197,6 +234,7 @@ public class MainFragment extends MainActivityFragment {
     upnpMenuItem = menu.findItem(R.id.action_upnp);
     upnpMenuItem.setVisible(false);
     preferredMenuItem = menu.findItem(R.id.action_preferred);
+    editMenuItem = menu.findItem(R.id.action_edit);
     setPreferredMenuItem();
     // Set listener
     getMainActivity().getUpnpController().setIconConsumer(bitmap -> {
@@ -226,6 +264,9 @@ public class MainFragment extends MainActivityFragment {
     } else if (id == R.id.action_preferred) {
       Radios.setPreferred(!Radios.isPreferred());
       setPreferredMenuItem();
+      // Index and its room only on the whole list
+      setLayoutManager();
+      updateSectionIndex();
       preferredRadiosUserHint.show();
       return true;
     } else if (id == R.id.action_upnp) {
@@ -245,12 +286,47 @@ public class MainFragment extends MainActivityFragment {
   }
 
   private void setPreferredMenuItem() {
-    // Filled heart while showing favorites only; title is the long-press tooltip
     final boolean isPreferred = Radios.isPreferred();
-    // Filled heart; accent colour while only favorites are shown
+    // Whole list: accent heart to show favorites. Favorites: list icon to go back to the whole list.
+    // Title is the long-press tooltip.
+    preferredMenuItem.setIcon(isPreferred ? R.drawable.ic_list_white_24dp : R.drawable.ic_favorite_white_24dp);
     MenuItemCompat.setIconTintList(preferredMenuItem, ColorStateList.valueOf(
-      UiUtils.getThemeAttributeColor(requireContext(), isPreferred ? R.attr.appAccent : R.attr.barForeground)));
+      UiUtils.getThemeAttributeColor(requireContext(), isPreferred ? R.attr.barForeground : R.attr.appAccent)));
     preferredMenuItem.setTitle(isPreferred ? R.string.action_show_all : R.string.action_show_favorites);
+    // Whole list: edit stations (pencil). Favorites: edit and reorder.
+    if (editMenuItem != null) {
+      editMenuItem.setIcon(isPreferred ? R.drawable.ic_edit_note_white_24dp : R.drawable.ic_edit_white_24dp);
+      editMenuItem.setTitle(isPreferred ? R.string.title_modify_favorites : R.string.title_modify);
+    }
+  }
+
+  private void updateSectionIndex() {
+    if ((sectionIndexView == null) || (radiosMainAdapter == null)) {
+      return;
+    }
+    final List<String> sections = radiosMainAdapter.getSections();
+    sectionIndexView.setSections(sections);
+    sectionIndexView.setVisibility((Radios.isPreferred() || sections.isEmpty()) ? View.GONE : View.VISIBLE);
+  }
+
+  // The page scrolls as a whole: bring the letter heading to the top
+  private void scrollToSection(@NonNull String section) {
+    if (radiosMainAdapter == null) {
+      return;
+    }
+    final RecyclerView.LayoutManager layoutManager = radiosRecyclerView.getLayoutManager();
+    final View heading = (layoutManager == null) ? null : layoutManager.findViewByPosition(radiosMainAdapter.getSectionPosition(section));
+    final NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
+    if ((heading == null) || (nestedScrollView == null)) {
+      return;
+    }
+    int y = heading.getTop();
+    View view = radiosRecyclerView;
+    while ((view != null) && (view != nestedScrollView)) {
+      y += view.getTop();
+      view = (view.getParent() instanceof View) ? (View) view.getParent() : null;
+    }
+    nestedScrollView.scrollTo(0, y);
   }
 
   private static class VarColumnGridLayoutManager extends GridLayoutManager {

@@ -38,6 +38,8 @@ import com.damsmcfly.radioscrobble.R;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.text.Collator;
+import java.text.Normalizer;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -49,6 +51,7 @@ import java.io.UncheckedIOException;
 import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -67,6 +70,13 @@ public class Radios extends ArrayList<Radio> {
   private static final byte JSON_ARRAY_END = ']';
   private static final byte[] JSON_ARRAY_COMMA = ",\n".getBytes();
   private static final Handler HANDLER = new Handler(Looper.getMainLooper());
+  // Section of names not starting with a letter A-Z; comes first
+  public static final String OTHER_SECTION = "#";
+  // Whole list order: by section (# first, then A-Z), then by name ignoring case and accents
+  private static final Collator COLLATOR = Collator.getInstance();
+  public static final Comparator<Radio> NAME_ORDER = Comparator
+    .comparing((Radio radio) -> getSection(radio).equals(OTHER_SECTION) ? "" : getSection(radio))
+    .thenComparing(Radio::getName, COLLATOR::compare);
   @Nullable
   private static Radios radios; // Singleton
   private static boolean isPreferred;
@@ -207,9 +217,25 @@ public class Radios extends ArrayList<Radio> {
     listeners.remove(listener);
   }
 
+  // Favorites in user order; whole list in alphabetical order
   @NonNull
   public List<Radio> getActuallySelectedRadios() {
-    return isPreferred ? stream().filter(Radio::isPreferred).collect(Collectors.toList()) : this;
+    return isPreferred ?
+      stream().filter(Radio::isPreferred).collect(Collectors.toList()) :
+      stream().sorted(NAME_ORDER).collect(Collectors.toList());
+  }
+
+  // Letter of the alphabetical index: first letter without accent, or OTHER_SECTION
+  @NonNull
+  public static String getSection(@NonNull Radio radio) {
+    final String name = Normalizer.normalize(radio.getName().trim(), Normalizer.Form.NFD);
+    if (!name.isEmpty()) {
+      final char first = Character.toUpperCase(name.charAt(0));
+      if ((first >= 'A') && (first <= 'Z')) {
+        return String.valueOf(first);
+      }
+    }
+    return OTHER_SECTION;
   }
 
   public boolean swap(int from, int to) {

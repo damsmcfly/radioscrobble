@@ -29,6 +29,7 @@ import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -49,6 +50,13 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.ViewHolder> {
+  private static final int TYPE_RADIO = 0;
+  private static final int TYPE_SECTION = 1;
+  // Displayed items: Radio, or String for a section heading (whole list only).
+  // No initializer: set by setRadios() from the super constructor.
+  private List<Object> items;
+  @Nullable
+  private Runnable sectionsListener;
   @Nullable
   private RecyclerView attachedRecyclerView;
   @NonNull
@@ -73,7 +81,77 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
   @Override
   @NonNull
   public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-    return new ViewHolder(getView(parent));
+    return (viewType == TYPE_SECTION) ?
+      new SectionViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.row_section, parent, false)) :
+      new ViewHolder(getView(parent));
+  }
+
+  @Override
+  public void onBindViewHolder(@NonNull ViewHolder viewHolder, int i) {
+    final Object item = items.get(i);
+    if (viewHolder instanceof SectionViewHolder) {
+      ((SectionViewHolder) viewHolder).setSection((String) item);
+    } else {
+      viewHolder.setView((Radio) item);
+    }
+  }
+
+  @Override
+  public int getItemCount() {
+    return items.size();
+  }
+
+  @Override
+  public int getItemViewType(int position) {
+    return (items.get(position) instanceof String) ? TYPE_SECTION : TYPE_RADIO;
+  }
+
+  @Override
+  int indexOf(@NonNull Radio radio) {
+    return items.indexOf(radio);
+  }
+
+  // Whole list: alphabetical sections (stations already sorted by the supplier)
+  @Override
+  void setRadios() {
+    super.setRadios();
+    items = new ArrayList<>();
+    final boolean isSectioned = !Radios.isPreferred();
+    String section = null;
+    for (final Radio radio : getRadios()) {
+      if (isSectioned) {
+        final String radioSection = Radios.getSection(radio);
+        if (!radioSection.equals(section)) {
+          section = radioSection;
+          items.add(section);
+        }
+      }
+      items.add(radio);
+    }
+  }
+
+  public boolean isSection(int position) {
+    return (position >= 0) && (position < items.size()) && (items.get(position) instanceof String);
+  }
+
+  @NonNull
+  public List<String> getSections() {
+    final List<String> sections = new ArrayList<>();
+    for (final Object item : items) {
+      if (item instanceof String) {
+        sections.add((String) item);
+      }
+    }
+    return sections;
+  }
+
+  public int getSectionPosition(@NonNull String section) {
+    return items.indexOf(section);
+  }
+
+  // Called when the sections may have changed
+  public void setSectionsListener(@Nullable Runnable sectionsListener) {
+    this.sectionsListener = sectionsListener;
   }
 
   @Override
@@ -92,9 +170,9 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
     if (!Radios.isInit()) {
       return;
     }
-    final List<Radio> oldRadios = getRadios();
+    final List<Object> oldRadios = items;
     setRadios();
-    final List<Radio> newRadios = getRadios();
+    final List<Object> newRadios = items;
     DiffUtil.calculateDiff(new DiffUtil.Callback() {
       @Override
       public int getOldListSize() {
@@ -108,7 +186,9 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
 
       @Override
       public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-        return oldRadios.get(oldItemPosition) == newRadios.get(newItemPosition);
+        final Object oldItem = oldRadios.get(oldItemPosition);
+        final Object newItem = newRadios.get(newItemPosition);
+        return (oldItem == newItem) || ((oldItem instanceof String) && oldItem.equals(newItem));
       }
 
       @Override
@@ -117,6 +197,9 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
       }
     }).dispatchUpdatesTo(this);
     onCountChange();
+    if (sectionsListener != null) {
+      sectionsListener.run();
+    }
   }
 
   @Override
@@ -134,6 +217,21 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
   private void notifyItemChanged() {
     if (currentRadio != null) {
       notifyItemChanged(indexOf(currentRadio));
+    }
+  }
+
+  // Letter heading; not clickable
+  public class SectionViewHolder extends ViewHolder {
+    SectionViewHolder(@NonNull View itemView) {
+      super(itemView);
+      radioTextView.setOnClickListener(null);
+      radioTextView.setOnLongClickListener(null);
+      radioTextView.setClickable(false);
+      radioTextView.setLongClickable(false);
+    }
+
+    void setSection(@NonNull String section) {
+      radioTextView.setText(section);
     }
   }
 

@@ -5,6 +5,7 @@
     <dimen name="app_bottom_margin">50dp</dimen>
     <dimen name="app_horizontal_margin">6dp</dimen>
     <dimen name="app_vertical_margin">10dp</dimen>
+    <dimen name="section_index_width">24dp</dimen>
     <dimen name="tile_size">92dp</dimen>
     <dimen name="row_height">60dp</dimen>
     <dimen name="text_tile_size">50sp</dimen>

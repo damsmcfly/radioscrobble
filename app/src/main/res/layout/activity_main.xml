@@ -57,6 +57,16 @@
 
             </androidx.core.widget.NestedScrollView>
 
+            <!-- A-Z index of the whole station list, clear of the FAB -->
+            <com.damsmcfly.radioscrobble.adapter.SectionIndexView
+                android:id="@+id/section_index_view"
+                android:layout_width="@dimen/section_index_width"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="88dp"
+                android:visibility="gone" />
+
             <!-- Full now-playing card (player bar expand button) -->
             <include layout="@layout/view_now_playing" />
 

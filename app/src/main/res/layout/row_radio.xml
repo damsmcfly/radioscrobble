@@ -7,7 +7,9 @@
     android:layout_height="@dimen/row_height"
     android:layout_margin="@dimen/app_horizontal_margin"
     android:ellipsize="end"
+    android:fontFamily="sans-serif"
     android:maxLines="2"
     android:padding="2dp"
-    android:textAllCaps="true"
-    android:textStyle="bold" />
+    android:textAllCaps="false"
+    android:textSize="13sp"
+    android:textStyle="normal" />

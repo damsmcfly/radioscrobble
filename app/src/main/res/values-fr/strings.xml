@@ -116,6 +116,7 @@
     <string name="title_main">Radios</string>
     <string name="title_item_add">Ajouter</string>
     <string name="title_modify">Modifier</string>
+    <string name="title_modify_favorites">Modifier les favoris</string>
     <string name="title_donate">Faire un don</string>
     <string name="title_settings">Réglages</string>
     <string name="title_about">À propos</string>

@@ -7,7 +7,7 @@
     android:id="@+id/player_bar"
     android:layout_width="match_parent"
     android:layout_height="76dp"
-    android:background="?attr/barColor"
+    android:background="?attr/barButtonColor"
     android:elevation="0dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -73,7 +73,7 @@
         android:layout_height="48dp"
         android:contentDescription="@string/preferred"
         app:srcCompat="@drawable/ic_favorite_border_white_24dp"
-        app:tint="?attr/barForeground" />
+        app:tint="?attr/appAccent" />
 
     <FrameLayout
         android:id="@+id/play_frame_layout"

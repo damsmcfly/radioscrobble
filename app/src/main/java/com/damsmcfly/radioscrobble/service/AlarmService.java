@@ -34,6 +34,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.icu.text.DateFormat;
 import android.net.ConnectivityManager;
@@ -54,6 +55,7 @@ import androidx.car.app.connection.CarConnection;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.ServiceCompat;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionCommand;
@@ -72,6 +74,9 @@ public class AlarmService extends Service {
   private static final Handler HANDLER = new Handler(Looper.getMainLooper());
   private static final int NOTIFICATION_ID = 10;
   private static final int DEFAULT_TIME = -1;
+  // Set while an alarm is on: lets it be set again after a reboot or an app update
+  private static final String KEY_ARMED = "alarm_armed";
+  private static final String KEY_RADIO_NAME = "alarm_radio_name";
   private static final String ALARM_TRIGGERED = "com.damsmcfly.radioscrobble.ALARM_TRIGGERED";
   private static final String ALARM_CANCEL = "com.damsmcfly.radioscrobble.ALARM_CANCEL";
   private final AlarmServiceBinder binder = new AlarmServiceBinder();
@@ -229,11 +234,18 @@ public class AlarmService extends Service {
     final Radio radio = binder.getRadio();
     final String radioName = (radio == null) ? getString(R.string.no_radio_available) : radio.getName();
     final Calendar nextAlarm = getNextAlarm(binder.getHour(), binder.getMinute(), binder.getDays(), isRelaunch);
-    return new NotificationCompat.Builder(this, channelId)
+    return buildNotification(this, channelId, nextAlarm, radioName);
+  }
+
+  @NonNull
+  private static Notification buildNotification(
+    @NonNull Context context, @NonNull String channelId, @NonNull Calendar nextAlarm, @Nullable String radioName) {
+    final String time = DateFormat.getInstanceForSkeleton("EEEEHHmm").format(nextAlarm.getTime());
+    return new NotificationCompat.Builder(context, channelId)
       .setSmallIcon(R.drawable.ic_mic_white_24dp)
-      .setContentTitle(getString(R.string.alarm_title))
-      .setContentText(DateFormat.getInstanceForSkeleton("EEEEHHmm").format(nextAlarm.getTime()) + " / " + radioName)
-      .addAction(R.drawable.ic_stop_white_24dp, getString(android.R.string.cancel), getCancelPendingIntent())
+      .setContentTitle(context.getString(R.string.alarm_title))
+      .setContentText((radioName == null) ? time : (time + " / " + radioName))
+      .addAction(R.drawable.ic_stop_white_24dp, context.getString(android.R.string.cancel), getCancelPendingIntent(context))
       .setOnlyAlertOnce(true)
       .build();
   }
@@ -263,20 +275,25 @@ public class AlarmService extends Service {
   }
 
   @NonNull
-  private PendingIntent getCancelPendingIntent() {
+  private static PendingIntent getCancelPendingIntent(@NonNull Context context) {
     return PendingIntent.getForegroundService(
-      this,
+      context,
       1,
-      new Intent(ALARM_CANCEL, null, this, AlarmService.class),
+      new Intent(ALARM_CANCEL, null, context, AlarmService.class),
       PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
   @NonNull
   private PendingIntent getPendingIntent() {
+    return getPendingIntent(this);
+  }
+
+  @NonNull
+  private static PendingIntent getPendingIntent(@NonNull Context context) {
     return PendingIntent.getBroadcast(
-      this,
+      context,
       0,
-      new Intent(this, AlarmReceiver.class),
+      new Intent(context, AlarmReceiver.class),
       PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
@@ -291,6 +308,51 @@ public class AlarmService extends Service {
     public void onReceive(Context context, Intent intent) {
       Log.d(LOG_TAG, "onReceive");
       context.startForegroundService(new Intent(ALARM_TRIGGERED).setClass(context, AlarmService.class));
+    }
+  }
+
+  // Alarms are dropped by the system on reboot and app update: set the next one again.
+  // A media foreground service can't be started from boot (Android 15+), so the alarm and
+  // its notification are set directly; the service starts when the alarm rings, or when
+  // the alarm page is opened.
+  public static class RearmReceiver extends BroadcastReceiver {
+    private static final String LOG_TAG = RearmReceiver.class.getSimpleName();
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+      final String action = intent.getAction();
+      if (!Intent.ACTION_BOOT_COMPLETED.equals(action) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+        return;
+      }
+      final SharedPreferences preferences = context.getSharedPreferences(AlarmService.LOG_TAG, Context.MODE_PRIVATE);
+      if (!preferences.getBoolean(KEY_ARMED, false)) {
+        return;
+      }
+      final int hour = preferences.getInt(context.getString(R.string.key_alarm_hour), DEFAULT_TIME);
+      final int minute = preferences.getInt(context.getString(R.string.key_alarm_minute), DEFAULT_TIME);
+      final int days = preferences.getInt(context.getString(R.string.key_alarm_days), ALL_DAYS);
+      final AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+      if ((hour < 0) || (minute < 0) || ((days & ALL_DAYS) == 0) ||
+        ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) && !alarmManager.canScheduleExactAlarms())) {
+        Log.d(LOG_TAG, "onReceive: alarm can't be set again");
+        return;
+      }
+      final Calendar nextAlarm = getNextAlarm(hour, minute, days, false);
+      final PendingIntent pendingIntent = getPendingIntent(context);
+      try {
+        alarmManager.setAlarmClock(new AlarmManager.AlarmClockInfo(nextAlarm.getTimeInMillis(), pendingIntent), pendingIntent);
+      } catch (SecurityException securityException) {
+        Log.e(LOG_TAG, "onReceive: internal failure", securityException);
+        return;
+      }
+      Log.d(LOG_TAG, "onReceive: alarm set again");
+      if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) ||
+        (ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)) {
+        final String channelId = NotificationChannels.create(
+          context, AlarmService.LOG_TAG, R.string.alarm_service_notification_name, R.string.alarm_service_description, NotificationManager.IMPORTANCE_HIGH);
+        NotificationManagerCompat.from(context).notify(
+          NOTIFICATION_ID, buildNotification(context, channelId, nextAlarm, preferences.getString(KEY_RADIO_NAME, null)));
+      }
     }
   }
 
@@ -312,6 +374,12 @@ public class AlarmService extends Service {
         .apply();
       releaseAlarm(); // Robustness
       if (setAlarmManagerAlarm(hour, minute, days, false)) {
+        final Radio radio = getRadio();
+        getSharedPreferences()
+          .edit()
+          .putBoolean(KEY_ARMED, true)
+          .putString(KEY_RADIO_NAME, (radio == null) ? null : radio.getName())
+          .apply();
         startForegroundService(new Intent(AlarmService.this, AlarmService.class));
         return true;
       }
@@ -324,6 +392,9 @@ public class AlarmService extends Service {
         stopSelf();
       }
       isStarted = false;
+      getSharedPreferences().edit().putBoolean(KEY_ARMED, false).apply();
+      // Notification may have been posted after a reboot, without the service
+      NotificationManagerCompat.from(AlarmService.this).cancel(NOTIFICATION_ID);
       releaseAlarm();
       releaseController();
       if (listener != null) {
@@ -352,6 +423,16 @@ public class AlarmService extends Service {
     }
 
     public boolean isStarted() {
+      // Alarm set again after a reboot or an update: the service takes it over
+      // (allowed here, the app is in use)
+      if (!isStarted && getSharedPreferences().getBoolean(KEY_ARMED, false)) {
+        try {
+          startForegroundService(new Intent(AlarmService.this, AlarmService.class));
+          isStarted = true;
+        } catch (IllegalStateException illegalStateException) {
+          Log.e(LOG_TAG, "isStarted: service can't be started", illegalStateException);
+        }
+      }
       return isStarted;
     }
 

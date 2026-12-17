@@ -31,6 +31,7 @@ import android.widget.ImageButton;
 
 import androidx.annotation.NonNull;
 import androidx.core.widget.NestedScrollView;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -38,6 +39,7 @@ import com.damsmcfly.radioscrobble.R;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.Radios;
 
+import java.util.List;
 import java.util.function.ObjIntConsumer;
 
 public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapter.ViewHolder> {
@@ -47,6 +49,10 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
   private final Runnable onMove;
   @NonNull
   private final ObjIntConsumer<Radio> onRemove;
+  // Favorites: edit and reorder. Whole list (alphabetical): edit only.
+  private final boolean isReorderable;
+  // Set while a drag moves a station: the move is shown by the drag itself
+  private boolean isMoving = false;
 
   public RadiosModifyAdapter(
     @NonNull RecyclerView recyclerView,
@@ -54,7 +60,9 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
     @NonNull NestedScrollView nestedScrollView,
     @NonNull Runnable onMove,
     @NonNull ObjIntConsumer<Radio> onRemove) {
-    super(Radios::getInstance, R.layout.row_modify_radio, recyclerView, listener);
+    // Same stations, same order as the list being edited
+    super(Radios.getInstance()::getActuallySelectedRadios, R.layout.row_modify_radio, recyclerView, listener);
+    isReorderable = Radios.isPreferred();
     this.nestedScrollView = nestedScrollView;
     this.onMove = onMove;
     this.onRemove = onRemove;
@@ -68,6 +76,44 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
     return new ViewHolder(getView(parent));
   }
 
+  // Displayed list is a filtered or sorted copy: positions differ from the Radios ones
+  @Override
+  void onRadiosUpdate(@NonNull Runnable indexedUpdate) {
+    onRadiosUpdate();
+  }
+
+  @Override
+  void onRadiosUpdate() {
+    if (isMoving || !Radios.isInit()) {
+      return;
+    }
+    final List<Radio> oldRadios = getRadios();
+    setRadios();
+    final List<Radio> newRadios = getRadios();
+    DiffUtil.calculateDiff(new DiffUtil.Callback() {
+      @Override
+      public int getOldListSize() {
+        return oldRadios.size();
+      }
+
+      @Override
+      public int getNewListSize() {
+        return newRadios.size();
+      }
+
+      @Override
+      public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+        return oldRadios.get(oldItemPosition) == newRadios.get(newItemPosition);
+      }
+
+      @Override
+      public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+        return true;
+      }
+    }).dispatchUpdatesTo(this);
+    onCountChange();
+  }
+
   public class ViewHolder extends RadiosDisplayAdapter<?>.ViewHolder {
     @NonNull
     private final ImageButton preferredImageButton;
@@ -77,6 +123,8 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
       preferredImageButton = itemView.findViewById(R.id.row_radio_preferred_image_button);
       // Edit icon: same as tapping the row, opens the station's edit page
       preferredImageButton.setOnClickListener(v -> listener.onClick(radio));
+      // Drag handle only where the order can be changed
+      itemView.findViewById(R.id.row_modify_radio_move_image_button).setVisibility(isReorderable ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -97,13 +145,13 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
       // Write once, after drag gesture is fully complete
       if (isMoved) {
         isMoved = false;
-        ((Radios) getRadios()).write();
+        Radios.getInstance().write();
       }
     }
 
     @Override
     public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
-      return makeMovementFlags(DRAG_FLAGS, IDLE_FLAGS);
+      return makeMovementFlags(isReorderable ? DRAG_FLAGS : 0, IDLE_FLAGS);
     }
 
     @Override
@@ -112,7 +160,20 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
       @NonNull RecyclerView.ViewHolder viewHolder,
       @NonNull RecyclerView.ViewHolder targetViewHolder) {
       onMove.run();
-      if (((Radios) getRadios()).swap(viewHolder.getAbsoluteAdapterPosition(), targetViewHolder.getAbsoluteAdapterPosition())) {
+      final int from = viewHolder.getAbsoluteAdapterPosition();
+      final int to = targetViewHolder.getAbsoluteAdapterPosition();
+      final List<Radio> radios = getRadios();
+      if ((from < 0) || (to < 0) || (from >= radios.size()) || (to >= radios.size())) {
+        return false;
+      }
+      // Favorites swap their places in the whole list
+      final Radios allRadios = Radios.getInstance();
+      isMoving = true;
+      final boolean isSwapped = allRadios.swap(allRadios.indexOf(radios.get(from)), allRadios.indexOf(radios.get(to)));
+      isMoving = false;
+      if (isSwapped) {
+        setRadios();
+        notifyItemMoved(from, to);
         isMoved = true;
         return true;
       }
@@ -121,8 +182,11 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
 
     @Override
     public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-      final int index = viewHolder.getAbsoluteAdapterPosition();
-      onRemove.accept(((Radios) getRadios()).remove(index), index);
+      final Radio radio = getRadios().get(viewHolder.getAbsoluteAdapterPosition());
+      final Radios allRadios = Radios.getInstance();
+      // Index in the whole list, for Undo
+      final int index = allRadios.indexOf(radio);
+      onRemove.accept(allRadios.remove(index), index);
     }
 
     @Override

@@ -80,7 +80,7 @@ public class ModifyFragment extends MainActivityFragment {
 
   @Override
   int getTitle() {
-    return R.string.title_modify;
+    return Radios.isPreferred() ? R.string.title_modify_favorites : R.string.title_modify;
   }
 
   @Override

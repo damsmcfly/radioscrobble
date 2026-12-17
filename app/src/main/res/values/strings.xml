@@ -130,6 +130,7 @@
     <string name="title_main">Radios</string>
     <string name="title_item_add">Add</string>
     <string name="title_modify">Edit</string>
+    <string name="title_modify_favorites">Edit favorites</string>
     <string name="title_donate">Donate</string>
     <string name="title_settings">Settings</string>
     <string name="title_about">About</string>
