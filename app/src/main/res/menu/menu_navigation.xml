@@ -45,6 +45,22 @@
     </group>
 
     <group
+        android:id="@+id/preferences"
+        android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/action_scrobble"
+            android:icon="@drawable/ic_equalizer_white_24dp"
+            android:title="@string/title_scrobble" />
+
+        <item
+            android:id="@+id/action_settings"
+            android:icon="@drawable/ic_settings_white_24dp"
+            android:title="@string/title_settings" />
+
+    </group>
+
+    <group
         android:id="@+id/exchange"
         android:checkableBehavior="single">
 
@@ -65,19 +81,9 @@
         android:checkableBehavior="single">
 
         <item
-            android:id="@+id/action_log"
-            android:icon="@drawable/ic_attach_email_white_24dp"
-            android:title="@string/title_log" />
-
-        <item
-            android:id="@+id/action_scrobble"
-            android:icon="@drawable/ic_equalizer_white_24dp"
-            android:title="@string/title_scrobble" />
-
-        <item
-            android:id="@+id/action_settings"
-            android:icon="@drawable/ic_settings_white_24dp"
-            android:title="@string/title_settings" />
+            android:id="@+id/action_about"
+            android:icon="@drawable/ic_question_mark_white_24dp"
+            android:title="@string/title_about" />
 
         <item
             android:id="@+id/action_donate"
@@ -85,9 +91,9 @@
             android:title="@string/title_donate" />
 
         <item
-            android:id="@+id/action_about"
-            android:icon="@drawable/ic_question_mark_white_24dp"
-            android:title="@string/title_about" />
+            android:id="@+id/action_log"
+            android:icon="@drawable/ic_attach_email_white_24dp"
+            android:title="@string/title_log" />
 
     </group>
 

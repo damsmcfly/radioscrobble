@@ -264,4 +264,9 @@
     <string name="about_credits">Credits</string>
     <string name="donation_title">Buy me a beer 🍺</string>
     <string name="donation_paypal" translatable="false">🍺  PayPal</string>
+    <!-- Report page -->
+    <string name="title_report_page">Report a problem</string>
+    <string name="report_description">Something went wrong? A report helps find out what happened.\n\nFor the best result, create it right after the problem, without restarting the app.</string>
+    <string name="report_privacy">The report contains the recent technical log of your phone (which can include lines from other apps) and its model and Android version. Nothing is sent automatically: on the next screen you choose the app and the recipient.</string>
+    <string name="report_share">Create and share report</string>
 </resources>

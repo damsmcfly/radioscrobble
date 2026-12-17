@@ -242,4 +242,9 @@
     <string name="about_license">Licence</string>
     <string name="about_credits">Crédits</string>
     <string name="donation_title">Paye ta mousse ! 🍺</string>
+    <!-- Report page -->
+    <string name="title_report_page">Signaler un problème</string>
+    <string name="report_description">Quelque chose ne va pas ? Un rapport aide à comprendre ce qui s\'est passé.\n\nPour un meilleur résultat, créez-le juste après le problème, sans redémarrer l\'application.</string>
+    <string name="report_privacy">Le rapport contient le journal technique récent de votre téléphone (qui peut inclure des lignes d\'autres applications), ainsi que son modèle et sa version d\'Android. Rien n\'est envoyé automatiquement : à l\'écran suivant, vous choisissez l\'application et le destinataire.</string>
+    <string name="report_share">Créer et partager le rapport</string>
 </resources>

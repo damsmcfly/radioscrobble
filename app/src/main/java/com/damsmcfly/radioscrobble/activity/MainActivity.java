@@ -126,6 +126,7 @@ public class MainActivity extends AppCompatActivity {
   private SettingsController settingsController;
   private ImportExportController importExportController;
   private ReportController reportController;
+  private Page reportPage;
   private UpnpController upnpController;
   private int navigationMenuCheckedId;
   private NetworkProxy networkProxy;
@@ -221,6 +222,10 @@ public class MainActivity extends AppCompatActivity {
     // Import/export
     importExportController = new ImportExportController(this);
     reportController = new ReportController(this);
+    // Report page: what a report is, then share it
+    reportPage = new Page(this, R.string.title_report_page)
+      .setView(LayoutInflater.from(this).inflate(R.layout.view_report, null))
+      .addAction(R.string.report_share, true, reportController::send);
     // Set navigation drawer toggle (according to documentation)
     drawerToggle = new ActionBarDrawerToggle(this, drawerLayout, R.string.drawer_open, R.string.drawer_close);
     // Set the drawer toggle as the DrawerListener
@@ -591,7 +596,7 @@ public class MainActivity extends AppCompatActivity {
     } else if (id == R.id.action_about) {
       aboutPage.show();
     } else if (id == R.id.action_log) {
-      reportController.send();
+      reportPage.show();
     } else {
       // Shall not fail to find!
       for (final Map.Entry<Class<? extends Fragment>, Integer> entry : FRAGMENT_MENU_IDS.entrySet()) {
