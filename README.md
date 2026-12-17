@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="128" height="128" alt="radioscrobble-logo" src="https://github.com/user-attachments/assets/a4416620-e489-4e02-8d00-d98204fda5a1" />
+  <img width="128" height="128" alt="radioscrobble-logo" src="https://github.com/user-attachments/assets/f0a3f499-bcd3-45e9-9c24-e6641bfe8ff6" />
 </p>
 
 # radioscrobble
