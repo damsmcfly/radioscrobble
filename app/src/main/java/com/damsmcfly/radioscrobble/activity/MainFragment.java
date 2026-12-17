@@ -55,6 +55,7 @@ import com.damsmcfly.radioscrobble.adapter.SectionIndexView;
 import com.damsmcfly.radioscrobble.cast.CastManager;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.Radios;
+import com.damsmcfly.radioscrobble.model.StationCatalog;
 
 public class MainFragment extends MainActivityFragment {
   private final RadiosMainAdapter.Listener radiosMainAdapterListener = new RadiosMainAdapter.Listener() {
@@ -72,7 +73,8 @@ public class MainFragment extends MainActivityFragment {
 
     @Override
     public void onCountChange(boolean isEmpty) {
-      defaultFrameLayout.setVisibility(getVisibleFrom(isEmpty));
+      MainFragment.this.isEmpty = isEmpty;
+      updateDefaultView();
     }
 
     @Override
@@ -87,6 +89,10 @@ public class MainFragment extends MainActivityFragment {
     }
   };
   private FrameLayout defaultFrameLayout;
+  private View loadingView;
+  private View emptyView;
+  private boolean isEmpty = false;
+  private final Runnable syncListener = this::updateDefaultView;
   private MenuItem upnpMenuItem;
   private MenuItem preferredMenuItem;
   @Nullable
@@ -130,6 +136,7 @@ public class MainFragment extends MainActivityFragment {
   @Override
   public void onDestroy() {
     super.onDestroy();
+    StationCatalog.removeSyncListener(syncListener);
     if (radiosMainAdapter != null) {
       radiosMainAdapter.onDestroy();
     }
@@ -188,6 +195,9 @@ public class MainFragment extends MainActivityFragment {
     radiosRecyclerView = view.findViewById(R.id.radios_recycler_view);
     setLayoutManager();
     defaultFrameLayout = view.findViewById(R.id.default_frame_layout);
+    loadingView = view.findViewById(R.id.loading_linear_layout);
+    emptyView = view.findViewById(R.id.empty_linear_layout);
+    StationCatalog.addSyncListener(syncListener);
     // Adapter
     radiosMainAdapter = new RadiosMainAdapter(
       Radios.getInstance()::getActuallySelectedRadios,
@@ -299,6 +309,17 @@ public class MainFragment extends MainActivityFragment {
       editMenuItem.setIcon(isPreferred ? R.drawable.ic_edit_note_white_24dp : R.drawable.ic_edit_white_24dp);
       editMenuItem.setTitle(isPreferred ? R.string.title_modify_favorites : R.string.title_modify);
     }
+  }
+
+  // Empty list: "Loading" while stations are being read or added, else "No radio"
+  private void updateDefaultView() {
+    if (defaultFrameLayout == null) {
+      return;
+    }
+    final boolean isLoading = !Radios.isPreferred() && (!Radios.isInit() || StationCatalog.isSyncing());
+    defaultFrameLayout.setVisibility(getVisibleFrom(isEmpty));
+    loadingView.setVisibility(getVisibleFrom(isLoading));
+    emptyView.setVisibility(getVisibleFrom(!isLoading));
   }
 
   private void updateSectionIndex() {

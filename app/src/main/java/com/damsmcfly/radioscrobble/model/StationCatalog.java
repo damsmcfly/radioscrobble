@@ -122,8 +122,26 @@ public final class StationCatalog {
   }
 
   // Radios not yet in the list are added (built-in removed by the user excepted). Background work.
+  private static final List<Runnable> SYNC_LISTENERS = new ArrayList<>();
+  private static volatile boolean isSyncing = false;
+
+  // True while built-in stations are being added to the list
+  public static boolean isSyncing() {
+    return isSyncing;
+  }
+
+  // Told on the main thread when adding stations is over
+  public static void addSyncListener(@NonNull Runnable listener) {
+    SYNC_LISTENERS.add(listener);
+  }
+
+  public static void removeSyncListener(@NonNull Runnable listener) {
+    SYNC_LISTENERS.remove(listener);
+  }
+
   public static void sync(@NonNull Context context) {
     final Context appContext = context.getApplicationContext();
+    isSyncing = true;
     new Thread(() -> {
       final StationCatalog catalog = get(appContext);
       final Radios radios = Radios.getInstance();
@@ -143,9 +161,13 @@ public final class StationCatalog {
           }
         }
       }
-      if (!missing.isEmpty()) {
-        new Handler(Looper.getMainLooper()).post(() -> radios.addAll(missing));
-      }
+      new Handler(Looper.getMainLooper()).post(() -> {
+        if (!missing.isEmpty()) {
+          radios.addAll(missing);
+        }
+        isSyncing = false;
+        new ArrayList<>(SYNC_LISTENERS).forEach(Runnable::run);
+      });
     }).start();
   }
 

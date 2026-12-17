@@ -193,11 +193,12 @@ public class Radios extends ArrayList<Radio> {
   // Set before telling: listeners may check isInit()
   private static void onInit() {
     isInit = true;
-    getInstance().tellListeners(true, false, Listener::onInitEnd);
-    // Stations of the database not in the list yet are added
+    // Stations of the database not in the list yet are added.
+    // Started first: listeners see the list as still loading.
     if (appContext != null) {
       StationCatalog.sync(appContext);
     }
+    getInstance().tellListeners(true, false, Listener::onInitEnd);
   }
 
   private static void onInitFailed(@Nullable AlertDialog loadingAlertDialog) {
