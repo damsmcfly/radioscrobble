@@ -1,6 +1,6 @@
 # radioscrobble
 
-Internet radio for Android that remembers what you heard. Pick a station, follow every track it plays, scrobble it all to Last.fm or ListenBrainz, and play it on your UPnP/DLNA speakers.
+Internet radio for Android that remembers what you heard. Pick a station, follow every track it plays, scrobble it all to Last.fm and/or ListenBrainz, and play it on your UPnP/DLNA speakers.
 
 ## Features
 
