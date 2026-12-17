@@ -97,6 +97,27 @@ public class StationFilterFragment extends MainActivityFragment {
   }
 
   @Override
+  // Search results follow the playing station (name in accent colour)
+  private final java.util.function.Consumer<Radio> currentRadioListener = radio -> {
+    if (adapter != null) {
+      adapter.notifyDataSetChanged();
+    }
+  };
+
+  @Override
+  public void onResume() {
+    super.onResume();
+    getMainActivity().getPlayerController().addCurrentRadioListener(currentRadioListener);
+    currentRadioListener.accept(null);
+  }
+
+  @Override
+  public void onPause() {
+    super.onPause();
+    getMainActivity().getPlayerController().removeCurrentRadioListener(currentRadioListener);
+  }
+
+  @Override
   void onCreateView(@NonNull View view, @Nullable ViewGroup container) {
     formView = view.findViewById(R.id.filter_form);
     resultsView = view.findViewById(R.id.filter_results);
@@ -207,9 +228,9 @@ public class StationFilterFragment extends MainActivityFragment {
     for (final Radio radio : Radios.getInstance()) {
       final StationCatalog.Entry entry = catalog.getEntry(radio.getCatalogId());
       final boolean isMatching;
-      if (StationCatalog.CUSTOM_FORMAT.equals(format)) {
-        // My stations, still narrowed by country and genre when they have them
-        isMatching = catalog.isOwnStation(radio) &&
+      if (StationCatalog.FAVORITES_FORMAT.equals(format)) {
+        // Favourites, still narrowed by country and genre when they have them
+        isMatching = radio.isPreferred() &&
           ((entry == null) ? ((country == null) && (genre == null)) : entry.matches(country, null, genre));
       } else {
         isMatching = (entry == null) ? isAny : entry.matches(country, format, genre);
@@ -268,7 +289,7 @@ public class StationFilterFragment extends MainActivityFragment {
 
     void bind(@NonNull Radio radio) {
       this.radio = radio;
-      StationRow.bind(itemView, radio);
+      StationRow.bind(itemView, radio, radio == getMainActivity().getPlayerController().getCurrentRadio());
     }
   }
 }

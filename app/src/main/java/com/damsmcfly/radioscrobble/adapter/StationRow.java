@@ -50,10 +50,14 @@ public final class StationRow {
     iconImageView.setClipToOutline(true);
   }
 
-  public static void bind(@NonNull View itemView, @NonNull Radio radio) {
+  // Playing station: name in accent colour
+  public static void bind(@NonNull View itemView, @NonNull Radio radio, boolean isPlaying) {
     final StationCatalog.Entry entry = StationCatalog.get(itemView.getContext()).getEntry(radio.getCatalogId());
     ((ImageView) itemView.findViewById(R.id.row_station_icon)).setImageBitmap(radio.getIcon());
-    ((TextView) itemView.findViewById(R.id.row_station_name)).setText(radio.getName());
+    final TextView nameTextView = itemView.findViewById(R.id.row_station_name);
+    nameTextView.setText(radio.getName());
+    nameTextView.setTextColor(UiUtils.getThemeAttributeColor(itemView.getContext(),
+      isPlaying ? R.attr.appAccent : android.R.attr.textColorPrimary));
     setText(itemView.findViewById(R.id.row_station_location), (entry == null) ? null : entry.location);
     setText(itemView.findViewById(R.id.row_station_tags), (entry == null) ? null : entry.getTagsLabel());
   }

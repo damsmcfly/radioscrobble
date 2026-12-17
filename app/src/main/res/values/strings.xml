@@ -248,5 +248,5 @@
         <item quantity="one">Show %d station</item>
         <item quantity="other">Show %d stations</item>
     </plurals>
-    <string name="my_stations">My stations</string>
+    <string name="favorites_filter">Favorites</string>
 </resources>

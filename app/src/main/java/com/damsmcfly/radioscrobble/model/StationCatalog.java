@@ -127,8 +127,8 @@ public final class StationCatalog {
   // Radios not yet in the list are added (built-in removed by the user excepted). Background work.
   private static final List<Runnable> SYNC_LISTENERS = new ArrayList<>();
   private static volatile boolean isSyncing = false;
-  // Format filter value for the user's own stations
-  public static final String CUSTOM_FORMAT = "custom";
+  // Format filter value for the favourites
+  public static final String FAVORITES_FORMAT = "favorites";
 
   // True while built-in stations are being added to the list
   public static boolean isSyncing() {
@@ -256,9 +256,12 @@ public final class StationCatalog {
   @NonNull
   public Map<String, String> getFormats(@NonNull Context context) {
     final Map<String, String> result = new LinkedHashMap<>();
-    // The user's own stations first, as a format of their own
-    if (hasOwnStations()) {
-      result.put(context.getString(R.string.my_stations), CUSTOM_FORMAT);
+    // Favourites first, as a format of their own
+    for (final Radio radio : new ArrayList<>(Radios.getInstance())) {
+      if (radio.isPreferred()) {
+        result.put(context.getString(R.string.favorites_filter), FAVORITES_FORMAT);
+        break;
+      }
     }
     for (final Map.Entry<String, String> format : FORMATS.entrySet()) {
       for (final Entry entry : entries.values()) {
@@ -513,22 +516,6 @@ public final class StationCatalog {
     }
   }
 
-  // Stations the user added: custom database entries, or stations
-  // without database entry (imported, or added before the database)
-  public boolean isOwnStation(@NonNull Radio radio) {
-    final Entry entry = getEntry(radio.getCatalogId());
-    return (entry == null) || entry.isCustom;
-  }
-
-  public boolean hasOwnStations() {
-    for (final Radio radio : new ArrayList<>(Radios.getInstance())) {
-      if (isOwnStation(radio)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   public static final class Entry {
     @NonNull
     public final String id;
@@ -615,7 +602,7 @@ public final class StationCatalog {
 
     public boolean matches(@Nullable String countryFilter, @Nullable String formatFilter, @Nullable String genreFilter) {
       return ((countryFilter == null) || countryFilter.equals(country)) &&
-        ((formatFilter == null) || (CUSTOM_FORMAT.equals(formatFilter) ? isCustom : formats.contains(formatFilter))) &&
+        ((formatFilter == null) || formats.contains(formatFilter)) &&
         ((genreFilter == null) || genres.contains(genreFilter));
     }
   }

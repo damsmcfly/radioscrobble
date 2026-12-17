@@ -232,14 +232,9 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
 
   // Row layout: logo | name, location, formats and genres; playing station name in accent
   public class RowViewHolder extends ViewHolder {
-    private final int accentColor;
-    private final int nameColor;
-
     RowViewHolder(@NonNull View itemView) {
       super(itemView, R.id.row_station_name);
       StationRow.setUp(itemView);
-      accentColor = UiUtils.getThemeAttributeColor(itemView.getContext(), R.attr.appAccent);
-      nameColor = UiUtils.getThemeAttributeColor(itemView.getContext(), android.R.attr.textColorPrimary);
       // Whole row reacts, not only the name
       radioTextView.setOnClickListener(null);
       radioTextView.setOnLongClickListener(null);
@@ -252,8 +247,7 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
     @Override
     void setView(@NonNull Radio radio) {
       this.radio = radio;
-      StationRow.bind(itemView, radio);
-      radioTextView.setTextColor((radio == currentRadio) ? accentColor : nameColor);
+      StationRow.bind(itemView, radio, radio == currentRadio);
     }
   }
 

@@ -230,5 +230,5 @@
         <item quantity="one">Afficher %d station</item>
         <item quantity="other">Afficher %d stations</item>
     </plurals>
-    <string name="my_stations">Mes radios</string>
+    <string name="favorites_filter">Favoris</string>
 </resources>

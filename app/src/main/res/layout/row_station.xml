@@ -35,7 +35,6 @@
             android:id="@+id/row_station_location"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:alpha="0.8"
             android:ellipsize="end"
             android:singleLine="true"
             android:textSize="13sp" />
@@ -46,7 +45,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="?attr/appAccent"
+            android:textColor="?android:attr/textColorSecondary"
             android:textSize="12sp" />
     </LinearLayout>
 

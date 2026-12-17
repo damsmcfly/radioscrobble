@@ -251,6 +251,17 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     });
   }
 
+  // Other screens following the playing station (search results)
+  private final List<Consumer<Radio>> currentRadioListeners = new ArrayList<>();
+
+  void addCurrentRadioListener(@NonNull Consumer<Radio> currentRadioListener) {
+    currentRadioListeners.add(currentRadioListener);
+  }
+
+  void removeCurrentRadioListener(@NonNull Consumer<Radio> currentRadioListener) {
+    currentRadioListeners.remove(currentRadioListener);
+  }
+
   @Override
   public void setListener(@Nullable Consumer<Radio> listener) {
     this.listener = listener;
@@ -481,6 +492,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     if (listener != null) {
       listener.accept(radio);
     }
+    new ArrayList<>(currentRadioListeners).forEach(currentRadioListener -> currentRadioListener.accept(radio));
     return isVisible;
   }
 
