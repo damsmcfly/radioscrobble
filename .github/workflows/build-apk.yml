@@ -3,6 +3,10 @@ name: Build APK
 on:
   push:
     branches: ['**']
+    # Text-only changes (README, screenshots) don't need a new APK
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 env:
