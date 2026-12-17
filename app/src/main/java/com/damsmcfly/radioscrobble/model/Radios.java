@@ -307,6 +307,31 @@ public class Radios extends ArrayList<Radio> {
     return false;
   }
 
+  // Favorites take the given order (others after, unchanged); other stations keep their places
+  public void setFavoritesOrder(@NonNull List<Radio> ordered) {
+    final List<Integer> positions = new ArrayList<>();
+    final List<Radio> favorites = new ArrayList<>();
+    for (int i = 0; i < size(); i++) {
+      if (get(i).isPreferred()) {
+        positions.add(i);
+      }
+    }
+    for (final Radio radio : ordered) {
+      if (radio.isPreferred() && contains(radio) && !favorites.contains(radio)) {
+        favorites.add(radio);
+      }
+    }
+    for (final int position : positions) {
+      if (!favorites.contains(get(position))) {
+        favorites.add(get(position));
+      }
+    }
+    for (int i = 0; i < positions.size(); i++) {
+      set(positions.get(i), favorites.get(i));
+    }
+    tellListeners(true, true, Listener::onPreferredChange);
+  }
+
   public void setPreferred(@NonNull Radio radio, boolean isPreferred) {
     radio.setIsPreferred(isPreferred);
     modify(radio);

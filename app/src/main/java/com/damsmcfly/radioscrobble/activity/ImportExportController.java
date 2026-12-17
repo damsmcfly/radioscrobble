@@ -27,30 +27,33 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
-import android.provider.DocumentsContract;
 import android.util.Log;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 
 import com.damsmcfly.radioscrobble.R;
-import com.damsmcfly.radioscrobble.model.Radio;
-import com.damsmcfly.radioscrobble.model.Radios;
+import com.damsmcfly.radioscrobble.model.Backup;
 
 import org.json.JSONException;
 
-import java.io.FileNotFoundException;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
+// Backup of the user's own data (see Backup): one JSON file, saved to and read from a chosen place
 class ImportExportController {
   private static final String LOG_TAG = ImportExportController.class.getSimpleName();
+  private static final String MIME_JSON = "application/json";
   @NonNull
   private final MainActivity mainActivity;
   // One launcher per action, indexed by ordinal: the result callback knows its action, even after process death
@@ -67,12 +70,10 @@ class ImportExportController {
     this.mainActivity = mainActivity;
     exportPage = new Page(mainActivity, R.string.title_export)
       .setMessage(R.string.export_message)
-      .addAction(R.string.action_csv_export, true, () -> launch(Action.CSV_EXPORT))
-      .addAction(R.string.action_json_export, true, () -> launch(Action.JSON_EXPORT));
+      .addAction(R.string.action_backup_export, true, () -> launch(Action.EXPORT));
     importPage = new Page(mainActivity, R.string.title_import)
       .setMessage(R.string.import_message)
-      .addAction(R.string.action_csv_export, true, () -> launch(Action.CSV_IMPORT))
-      .addAction(R.string.action_json_export, true, () -> launch(Action.JSON_IMPORT));
+      .addAction(R.string.action_backup_import, true, () -> launch(Action.IMPORT));
     for (final Action action : Action.values()) {
       launchers.add(mainActivity.registerForActivityResult(
         new ActivityResultContracts.StartActivityForResult(),
@@ -89,12 +90,16 @@ class ImportExportController {
   }
 
   private void launch(@NonNull Action action) {
-    final Intent intent = action.isImport ?
+    final Intent intent = (action == Action.IMPORT) ?
       new Intent(Intent.ACTION_OPEN_DOCUMENT)
         .addCategory(Intent.CATEGORY_OPENABLE)
-        // Radios.MIME_CSV MIME type is not supported
-        .setType((action == Action.CSV_IMPORT) ? "*/*" : action.mime) :
-      new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        // Some file managers don't tag .json files as JSON
+        .setType("*/*") :
+      new Intent(Intent.ACTION_CREATE_DOCUMENT)
+        .addCategory(Intent.CATEGORY_OPENABLE)
+        .setType(MIME_JSON)
+        .putExtra(Intent.EXTRA_TITLE, "radioscrobble-backup-" +
+          new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()) + ".json");
     try {
       launchers.get(action.ordinal()).launch(intent);
     } catch (ActivityNotFoundException activityNotFoundException) {
@@ -106,67 +111,64 @@ class ImportExportController {
     final Intent data = result.getData();
     final Uri uri = (data == null) ? null : data.getData();
     if ((result.getResultCode() == Activity.RESULT_OK) && (uri != null)) {
-      if (action.isImport) {
-        importFrom(uri, action.mime);
+      if (action == Action.IMPORT) {
+        importFrom(uri);
       } else {
-        exportTo(uri, action.mime);
+        exportTo(uri);
       }
     }
   }
 
-  private void exportTo(@NonNull Uri treeUri, @NonNull String type) {
-    final List<Radio> snapshot = new ArrayList<>(Radios.getInstance());
+  private void exportTo(@NonNull Uri fileUri) {
+    final String content;
+    try {
+      // Snapshot on the UI thread
+      content = Backup.export(mainActivity);
+    } catch (JSONException jsonException) {
+      Log.e(LOG_TAG, "exportTo: internal failure", jsonException);
+      mainActivity.tell(R.string.export_failed);
+      return;
+    }
     new Thread(() -> {
-      try {
-        final Uri fileUri = createFileInTree(treeUri, mainActivity.getString(R.string.app_name), type);
-        if (fileUri == null) {
-          Log.e(LOG_TAG, "exportTo: internal failure, file not created");
-          mainActivity.runSafelyOnUiThread(() -> mainActivity.tell(R.string.export_failed_not_created));
-          return;
+      try (final OutputStream outputStream = mainActivity.getContentResolver().openOutputStream(fileUri, "wt")) {
+        if (outputStream == null) {
+          throw new IOException("No output stream");
         }
-        try (final OutputStream outputStream = mainActivity.getContentResolver().openOutputStream(fileUri)) {
-          if (outputStream == null) {
-            Log.e(LOG_TAG, "exportTo: internal failure, file not created");
-            mainActivity.runSafelyOnUiThread(() -> mainActivity.tell(R.string.export_failed));
-          } else {
-            Radios.write(snapshot, outputStream, type);
-            mainActivity.runSafelyOnUiThread(() ->
-              mainActivity.tell(mainActivity.getString(R.string.export_done, mainActivity.getString(R.string.app_name))));
-          }
-        }
-      } catch (JSONException | IOException exception) {
-        Log.e(LOG_TAG, "exportTo: internal failure", exception);
+        outputStream.write(content.getBytes(StandardCharsets.UTF_8));
+        mainActivity.runSafelyOnUiThread(() -> mainActivity.tell(R.string.backup_saved));
+      } catch (Exception exception) {
+        Log.e(LOG_TAG, "exportTo: I/O failure", exception);
         mainActivity.runSafelyOnUiThread(() -> mainActivity.tell(R.string.export_failed));
       }
     }).start();
   }
 
-  @Nullable
-  private Uri createFileInTree(
-    @NonNull Uri treeUri,
-    @NonNull String fileName,
-    @NonNull String type) throws FileNotFoundException {
-    // Get the document ID of the tree URI
-    final String docId = DocumentsContract.getTreeDocumentId(treeUri);
-    // Build the document URI for the file
-    final Uri docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId);
-    // Important: use the document URI as the parent for the new file
-    return DocumentsContract.createDocument(mainActivity.getContentResolver(), docUri, type, fileName);
-  }
-
-  private void importFrom(@NonNull Uri uri, @NonNull String type) {
+  private void importFrom(@NonNull Uri uri) {
     new Thread(() -> {
       try (final InputStream inputStream = mainActivity.getContentResolver().openInputStream(uri)) {
         if (inputStream == null) {
-          Log.e(LOG_TAG, "importFrom: internal failure");
-        } else {
-          Radios.getInstance().importFrom(
-            Radios.MIME_JSON.equals(type),
-            false,
-            inputStream,
-            result -> mainActivity.runSafelyOnUiThread(() ->
-              mainActivity.tell(result ? R.string.import_successful : R.string.import_failed)));
+          throw new IOException("No input stream");
         }
+        final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        final byte[] buffer = new byte[16384];
+        int count;
+        while ((count = inputStream.read(buffer)) > 0) {
+          bytes.write(buffer, 0, count);
+        }
+        final String content = bytes.toString(StandardCharsets.UTF_8.name());
+        // Stations and settings are changed on the UI thread
+        mainActivity.runSafelyOnUiThread(() -> {
+          try {
+            final Backup.Result result = Backup.restore(mainActivity, content);
+            mainActivity.tell(mainActivity.getString(R.string.backup_restored, result.customStations, result.favorites));
+            if (result.isThemeChanged) {
+              mainActivity.recreate();
+            }
+          } catch (Exception exception) {
+            Log.e(LOG_TAG, "importFrom: not a backup", exception);
+            mainActivity.tell(R.string.backup_not_valid);
+          }
+        });
       } catch (Exception exception) {
         Log.e(LOG_TAG, "importFrom: I/O failure", exception);
         mainActivity.runSafelyOnUiThread(() -> mainActivity.tell(R.string.import_failed));
@@ -175,18 +177,7 @@ class ImportExportController {
   }
 
   private enum Action {
-    JSON_IMPORT(Radios.MIME_JSON, true),
-    CSV_IMPORT(Radios.MIME_CSV, true),
-    JSON_EXPORT(Radios.MIME_JSON, false),
-    CSV_EXPORT(Radios.MIME_CSV, false);
-
-    @NonNull
-    final String mime;
-    final boolean isImport;
-
-    Action(@NonNull String mime, boolean isImport) {
-      this.mime = mime;
-      this.isImport = isImport;
-    }
+    IMPORT,
+    EXPORT
   }
 }

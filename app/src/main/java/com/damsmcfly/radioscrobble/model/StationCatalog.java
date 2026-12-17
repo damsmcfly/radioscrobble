@@ -190,6 +190,18 @@ public final class StationCatalog {
     }).start();
   }
 
+  // Database stations the user removed (backup)
+  @NonNull
+  public static Set<String> getRemoved(@NonNull Context context) {
+    return new HashSet<>(getPreferences(context).getStringSet(KEY_REMOVED, Collections.emptySet()));
+  }
+
+  public static void addRemoved(@NonNull Context context, @NonNull Set<String> ids) {
+    final Set<String> removed = getRemoved(context);
+    removed.addAll(ids);
+    getPreferences(context).edit().putStringSet(KEY_REMOVED, removed).apply();
+  }
+
   @NonNull
   private static SharedPreferences getPreferences(@NonNull Context context) {
     return Radios.getAppPreferences(context);

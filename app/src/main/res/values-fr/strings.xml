@@ -53,8 +53,8 @@
     <string name="preferred">Favori</string>
     <string name="report_error">Erreur, le rapport n\'a pas pu être généré!</string>
     <string name="radio_database_update_failed">Erreur interne: la modification de la radio a échoué!</string>
-    <string name="import_message">Choisissez le fichier à importer; son contenu sera importé (essayez l\'export pour voir le format)</string>
-    <string name="export_message">[.CSV] ou [.JSON] exporte le fichier dans le répertoire choisi</string>
+    <string name="import_message">Restaure une sauvegarde faite avec Export :\n\n• ajoute vos stations personnelles (celles déjà présentes sont conservées)\n• restaure vos favoris et leur ordre\n• supprime les stations de la base que vous aviez supprimées\n• restaure vos réglages, options de scrobbling et alarme\n\nEnsuite, reconnectez-vous dans Scrobbling et activez l\'alarme dans Alarme.</string>
+    <string name="export_message">Enregistre vos propres données dans un fichier de sauvegarde :\n\n• vos stations personnelles, avec leurs logos\n• vos favoris, dans leur ordre\n• les stations de la base que vous avez supprimées\n• vos réglages, options de scrobbling et alarme\n\nLa base de stations intégrée n\'est pas incluse : elle est fournie avec l\'application. Vos identifiants (Last.fm, ListenBrainz) ne sont pas enregistrés non plus, par sécurité.</string>
     <string name="import_successful">Import réussi!</string>
     <string name="import_failed">Échec de l\'import!</string>
     <string name="export_done">Fichier d\'export créé: %s</string>
@@ -247,4 +247,10 @@
     <string name="report_description">Quelque chose ne va pas ? Un rapport aide à comprendre ce qui s\'est passé.\n\nPour un meilleur résultat, créez-le juste après le problème, sans redémarrer l\'application.</string>
     <string name="report_privacy">Le rapport contient le journal technique récent de votre téléphone (qui peut inclure des lignes d\'autres applications), ainsi que son modèle et sa version d\'Android. Rien n\'est envoyé automatiquement : à l\'écran suivant, vous choisissez l\'application et le destinataire.</string>
     <string name="report_share">Créer et partager le rapport</string>
+    <!-- Backup -->
+    <string name="action_backup_export">Enregistrer la sauvegarde</string>
+    <string name="action_backup_import">Choisir le fichier de sauvegarde</string>
+    <string name="backup_saved">Sauvegarde enregistrée</string>
+    <string name="backup_restored">Sauvegarde restaurée : %1$d stations personnelles ajoutées, %2$d favoris</string>
+    <string name="backup_not_valid">Ce fichier n\'est pas une sauvegarde radioscrobble</string>
 </resources>
