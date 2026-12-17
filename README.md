@@ -1,3 +1,7 @@
+<p align="center">
+  <img width="128" height="128" alt="radioscrobble-logo" src="https://github.com/user-attachments/assets/a4416620-e489-4e02-8d00-d98204fda5a1" />
+</p>
+
 # radioscrobble
 
 Internet radio for Android that remembers what you heard. Pick a station, follow every track it plays, scrobble it all to Last.fm and/or ListenBrainz, play it on your UPnP/DLNA speakers, and wake up to your favorite station every morning.
