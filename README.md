@@ -11,7 +11,7 @@ Internet radio for Android that remembers what you heard. Pick a station, follow
 - **Curated stations**: about 180 independent, public and college radios built in, with logos, locations, formats and genres
 - **Browse your way**: A–Z list with letter index, tiles or rows, and a favorites view you can reorder
 - **Search by filters**: country, format (or your favorites) and genre
-- **Your own stations**: add any stream by URL, with a logo found on the station website
+- **Your own stations**: add any stream by URL
 - **Now playing**: full-screen card with artwork, artist, album and Last.fm stats
 - **Scrobbling**: Last.fm and ListenBrainz (official or self-hosted server)
 - **History**: your last 500 listens across all stations
