@@ -1,6 +1,6 @@
 # radioscrobble
 
-Internet radio for Android that remembers what you heard. Pick a station, follow every track it plays, scrobble it all to Last.fm and/or ListenBrainz, and play it on your UPnP/DLNA speakers.
+Internet radio for Android that remembers what you heard. Pick a station, follow every track it plays, scrobble it all to Last.fm and/or ListenBrainz, play it on your UPnP/DLNA speakers, and wake up to your favorite station every morning.
 
 ## Features
 
@@ -13,11 +13,12 @@ Internet radio for Android that remembers what you heard. Pick a station, follow
 - **History**: your last 500 listens across all stations
 - **Speakers**: play on UPnP/DLNA renderers on your network
 - **Alarm and sleep timer**: wake up to a station, fall asleep to another; the alarm survives reboots and updates
+- **Backup**: export your custom stations, favorites and settings to a file, and restore them on another phone
 - **Light and dark themes**
 
 ## Get the app
 
-Every push is built by GitHub Actions: open the latest successful run in the **Actions** tab and download the `radioscrobble-apk` artifact.
+Download the latest APK from the [Releases page](https://github.com/damsmcfly/radioscrobble/releases/latest) and open it on your phone. Android may ask you to allow installing apps from your browser or file manager.
 
 To build it yourself: `./gradlew assembleOpenDebug`
 
