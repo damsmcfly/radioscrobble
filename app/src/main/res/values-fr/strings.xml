@@ -47,7 +47,7 @@
     <string name="preferred_radios">N\'affiche que les radios favorites.\nLes radios favorites se définissent dans l\'écran Modifier.</string>
     <string name="wait_search">Recherche en cours.\nCela peut prendre du temps, veuillez patienter&#8230;</string>
     <string name="icon_updated">Icône mise à jour!</string>
-    <string name="donation_description">Cette application vous est-elle utile?\nSoutenez son développement en faisant un don au développeur.\nMerci beaucoup!</string>
+    <string name="donation_description">radioscrobble est gratuit, sans pub, et ne vendra jamais ce que tu écoutes. Il carbure à la curiosité, aux soirées qui finissent tard et à un amour déraisonnable de la radio.\n\nS\'il t\'a fait découvrir un morceau que tu n\'arrives plus à te sortir de la tête, aide-moi à m\'offrir une bière (ou un café, je ne suis pas difficile).\n\nChaque don file droit dans la caisse à bières, qui, comme chacun sait, est la source des meilleures fonctionnalités.</string>
     <string name="donation_google_android_market_description">(Google prélève une commission de 15%)</string>
     <string name="upnp_error">Échec du service UPnP, veuillez vérifier que le réseau est disponible!</string>
     <string name="preferred">Favori</string>
@@ -117,7 +117,7 @@
     <string name="title_item_add">Ajouter</string>
     <string name="title_modify">Modifier</string>
     <string name="title_modify_favorites">Modifier les favoris</string>
-    <string name="title_donate">Faire un don</string>
+    <string name="title_donate">Paye ta mousse</string>
     <string name="title_settings">Réglages</string>
     <string name="title_about">À propos</string>
     <string name="title_item_modify">Modifier</string>
@@ -236,9 +236,10 @@
     <string name="about_built_on">Construit sur de beaux projets libres</string>
     <string name="about_fork">radioscrobble est un fork de <b>RadioUpnp</b> de Stéphane Treuchot. Merci pour ces bases solides : UPnP/DLNA, réveil, minuterie de veille et bien plus.</string>
     <string name="about_radioupnp">RadioUpnp sur GitHub</string>
-    <string name="about_stations">La majeure partie de la base de stations provient de <b>Scrobblerad.io</b>, licence MIT.</string>
+    <string name="about_stations">La majeure partie de la base de stations provient de <b>Scrobblerad.io</b> de James Harris, licence MIT.</string>
     <string name="about_scrobblerad">Scrobblerad.io sur GitHub</string>
     <string name="about_artwork">Pochettes et infos des titres : Deezer, iTunes, Last.fm.</string>
     <string name="about_license">Licence</string>
     <string name="about_credits">Crédits</string>
+    <string name="donation_title">Paye ta mousse ! 🍺</string>
 </resources>

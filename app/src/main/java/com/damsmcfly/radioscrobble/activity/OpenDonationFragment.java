@@ -35,8 +35,9 @@ import androidx.fragment.app.FragmentActivity;
 import com.damsmcfly.radioscrobble.R;
 
 public class OpenDonationFragment extends MainActivityFragment {
-  private static final Uri LIBERAPAY_URI = Uri.parse("https://liberapay.com/watea/donate");
-  private static final Uri PAYPAL_URI = Uri.parse("https://paypal.me/frwatea?country.x=FR&locale.x=fr_FR");
+  // PayPal donation to the author, in euros
+  private static final Uri PAYPAL_URI = Uri.parse(
+    "https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=daaams%40laposte.net&currency_code=EUR&item_name=radioscrobble%20beer%20fund");
 
   @Override
   int getLayout() {
@@ -50,9 +51,10 @@ public class OpenDonationFragment extends MainActivityFragment {
     return v -> startActivity(ReportController.getNewSendIntent());
   }
 
+  // No contact button: the page is only about the beer
   @Override
   boolean hasFloatingActionButton() {
-    return true;
+    return false;
   }
 
   @Override
@@ -67,7 +69,6 @@ public class OpenDonationFragment extends MainActivityFragment {
 
   @Override
   void onCreateView(@NonNull View view, @Nullable ViewGroup container) {
-    view.findViewById(R.id.liberapay_image_button).setOnClickListener(getLauncher(LIBERAPAY_URI));
     view.findViewById(R.id.paypal_image_button).setOnClickListener(getLauncher(PAYPAL_URI));
   }
 

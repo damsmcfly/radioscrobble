@@ -56,7 +56,7 @@
     <string name="preferred_radios">Display only preferred radios.\nPreferred radios are set in Modify screen.</string>
     <string name="wait_search">Search in progress.\nMay take some time, please wait&#8230;</string>
     <string name="icon_updated">Icon updated!</string>
-    <string name="donation_description">Do you find this application useful?\nSupport its development by sending a donation to the developer.\nThanks a lot!</string>
+    <string name="donation_description">radioscrobble is free, has no ads, and will never sell what you listen to. It runs on curiosity, late evenings and an unreasonable love of radio.\n\nIf it helped you find a song you now can\'t stop humming, help me buy a beer (or a coffee, I\'m not picky).\n\nEvery donation goes straight into the beer fund, which, as everyone knows, is where the best features come from.</string>
     <string name="donation_google_android_market_description">(Google charges a fee of 15%)</string>
     <string name="upnp_error">UPnP service failed, please check if network is available!</string>
     <string name="kbps" translatable="false">\u00A0kbps</string>
@@ -131,7 +131,7 @@
     <string name="title_item_add">Add</string>
     <string name="title_modify">Edit</string>
     <string name="title_modify_favorites">Edit favorites</string>
-    <string name="title_donate">Donate</string>
+    <string name="title_donate">Buy me a beer</string>
     <string name="title_settings">Settings</string>
     <string name="title_about">About</string>
     <string name="title_item_modify">Edit</string>
@@ -257,9 +257,11 @@
     <string name="about_built_on">Built on great open work</string>
     <string name="about_fork">radioscrobble is a fork of <b>RadioUpnp</b> by Stéphane Treuchot. Thanks for the solid foundation: UPnP/DLNA, alarm, sleep timer and much more.</string>
     <string name="about_radioupnp">RadioUpnp on GitHub</string>
-    <string name="about_stations">Most of the station database comes from <b>Scrobblerad.io</b>, MIT License.</string>
+    <string name="about_stations">Most of the station database comes from <b>Scrobblerad.io</b> by James Harris, MIT License.</string>
     <string name="about_scrobblerad">Scrobblerad.io on GitHub</string>
     <string name="about_artwork">Artwork and track info: Deezer, iTunes, Last.fm.</string>
     <string name="about_license">License</string>
     <string name="about_credits">Credits</string>
+    <string name="donation_title">Buy me a beer 🍺</string>
+    <string name="donation_paypal" translatable="false">🍺  PayPal</string>
 </resources>
