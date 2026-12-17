@@ -55,7 +55,12 @@ public class LockAwareDrawerLayout extends DrawerLayout {
 
   @Override
   public boolean onInterceptTouchEvent(@NonNull MotionEvent ev) {
-    return !isLockedAndHidden() && super.onInterceptTouchEvent(ev);
+    final boolean result = !isLockedAndHidden() && super.onInterceptTouchEvent(ev);
+    if (result || (ev.getActionMasked() != MotionEvent.ACTION_MOVE)) {
+      android.util.Log.d("IndexDebug", "drawer intercept " + MotionEvent.actionToString(ev.getActionMasked()) +
+        " x=" + ev.getX() + " -> " + result);
+    }
+    return result;
   }
 
   @Override

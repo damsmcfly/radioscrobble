@@ -621,6 +621,7 @@ public class MainActivity extends AppCompatActivity {
   // Called directly (arrow, pages), not through the shared back dispatcher:
   // another registered callback could take the event and drop it
   void goBack() {
+    Log.d("IndexDebug", "goBack card=" + isNowPlayingCardShowing());
     // Full now-playing card closes first
     if ((playerController != null) && playerController.getNowPlayingCard().isShowing()) {
       playerController.getNowPlayingCard().hide();

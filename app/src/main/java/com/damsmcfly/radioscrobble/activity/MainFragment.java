@@ -33,6 +33,7 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.content.res.ColorStateList;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -116,6 +117,7 @@ public class MainFragment extends MainActivityFragment {
     if (radiosRecyclerView != null) {
       setLayoutManager();
     }
+    Log.d("IndexDebug", "MainFragment onResume " + hashCode());
     // View is kept when coming back to this screen: attach the index each time
     sectionIndexView = getMainActivity().findViewById(R.id.section_index_view);
     sectionIndexView.setListener(this::scrollToSection);
@@ -327,6 +329,7 @@ public class MainFragment extends MainActivityFragment {
   }
 
   private void scrollToSection(@NonNull String section, boolean isRetryAllowed) {
+    Log.d("IndexDebug", "scrollToSection " + section + " added=" + isAdded() + " resumed=" + isResumed() + " fragment=" + hashCode());
     if ((radiosMainAdapter == null) || !isAdded()) {
       return;
     }
@@ -340,6 +343,8 @@ public class MainFragment extends MainActivityFragment {
       }
     }
     final NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
+    Log.d("IndexDebug", "position=" + position + " heading=" + (heading != null) + " children=" + radiosRecyclerView.getChildCount() +
+      " items=" + radiosMainAdapter.getItemCount() + " scrollView=" + (nestedScrollView != null));
     if (nestedScrollView == null) {
       return;
     }
@@ -359,7 +364,10 @@ public class MainFragment extends MainActivityFragment {
       y += view.getTop();
       view = (view.getParent() instanceof View) ? (View) view.getParent() : null;
     }
+    final int before = nestedScrollView.getScrollY();
     nestedScrollView.scrollTo(0, y);
+    Log.d("IndexDebug", "scroll " + before + " -> " + y + " now=" + nestedScrollView.getScrollY() +
+      " childHeight=" + nestedScrollView.getChildAt(0).getHeight() + " viewHeight=" + nestedScrollView.getHeight());
   }
 
   private static class VarColumnGridLayoutManager extends GridLayoutManager {

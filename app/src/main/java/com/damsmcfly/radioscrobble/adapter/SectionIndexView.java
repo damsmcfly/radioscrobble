@@ -31,6 +31,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
@@ -125,6 +126,10 @@ public class SectionIndexView extends View {
     final float step = getStep();
     final float top = getLettersTop();
     final int index = (int) Math.floor((event.getY() - top) / step);
+    if (event.getActionMasked() != MotionEvent.ACTION_MOVE) {
+      Log.d("IndexDebug", "touch " + MotionEvent.actionToString(event.getActionMasked()) + " y=" + event.getY() +
+        " index=" + index + " listener=" + (listener != null) + " shown=" + isShown());
+    }
     switch (event.getActionMasked()) {
       case MotionEvent.ACTION_DOWN:
         getParent().requestDisallowInterceptTouchEvent(true);
@@ -146,6 +151,7 @@ public class SectionIndexView extends View {
   }
 
   private void select(int index) {
+    Log.d("IndexDebug", "select " + index + " (was " + selected + ") listener=" + (listener != null));
     if (index != selected) {
       selected = index;
       performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
