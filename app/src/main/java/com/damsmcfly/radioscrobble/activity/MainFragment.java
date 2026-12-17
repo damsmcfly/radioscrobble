@@ -110,12 +110,15 @@ public class MainFragment extends MainActivityFragment {
     if (radiosRecyclerView != null) {
       setLayoutManager();
     }
+    // View is kept when coming back to this screen: attach the index each time
+    sectionIndexView = getMainActivity().findViewById(R.id.section_index_view);
+    sectionIndexView.setListener(this::scrollToSection);
     updateSectionIndex();
   }
 
   @Override
-  public void onDestroyView() {
-    super.onDestroyView();
+  public void onPause() {
+    super.onPause();
     // Index belongs to this screen only
     if (sectionIndexView != null) {
       sectionIndexView.setListener(null);
@@ -192,11 +195,8 @@ public class MainFragment extends MainActivityFragment {
       radiosMainAdapterListener,
       getMainActivity().getPlayerController(),
       getMainActivity()::isTileLayout);
-    // A-Z index of the whole list
-    sectionIndexView = getMainActivity().findViewById(R.id.section_index_view);
-    sectionIndexView.setListener(this::scrollToSection);
+    // A-Z index of the whole list (attached in onResume)
     radiosMainAdapter.setSectionsListener(this::updateSectionIndex);
-    updateSectionIndex();
     // Build alert dialogs
     radioLongPressUserHint = new UserHint(getMainActivity(), R.string.key_radio_long_press_got_it, R.string.radio_long_press, 2);
     dlnaEnableUserHint = new UserHint(getMainActivity(), R.string.key_dlna_enable_got_it, R.string.dlna_enable);
@@ -289,7 +289,8 @@ public class MainFragment extends MainActivityFragment {
     final boolean isPreferred = Radios.isPreferred();
     // Whole list: accent heart to show favorites. Favorites: list icon to go back to the whole list.
     // Title is the long-press tooltip.
-    preferredMenuItem.setIcon(isPreferred ? R.drawable.ic_list_white_24dp : R.drawable.ic_favorite_white_24dp);
+    preferredMenuItem.setIcon(!isPreferred ? R.drawable.ic_favorite_white_24dp :
+      getMainActivity().isTileLayout() ? R.drawable.ic_grid_view_white_24dp : R.drawable.ic_list_white_24dp);
     MenuItemCompat.setIconTintList(preferredMenuItem, ColorStateList.valueOf(
       UiUtils.getThemeAttributeColor(requireContext(), isPreferred ? R.attr.barForeground : R.attr.appAccent)));
     preferredMenuItem.setTitle(isPreferred ? R.string.action_show_all : R.string.action_show_favorites);

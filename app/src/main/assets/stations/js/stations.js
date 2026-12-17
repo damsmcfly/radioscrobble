@@ -1,4 +1,8 @@
 const stations = {
+  "5050": {
+    stationName: "50/50 - Radio Granville",
+    tags: ["fr", "independent", "indie", "alt"],
+  },
   "88nine": {
     stationName: "88Nine - Radio Milwaukee",
     tags: ["us", "npr", "aaa", "top"],

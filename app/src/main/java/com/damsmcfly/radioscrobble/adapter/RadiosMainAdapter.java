@@ -29,6 +29,7 @@ import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -279,6 +280,9 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
       radioTextView.setBackground(background);
       radioTextView.setTextColor(isCurrent ? Color.WHITE : textColor);
       final boolean isTile = isTileLayout.getAsBoolean();
+      // Tiles: centred under the logo. Rows: left-aligned, just after the logo.
+      radioTextView.setGravity(isTile ? Gravity.CENTER : (Gravity.START | Gravity.CENTER_VERTICAL));
+      radioTextView.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
       final int margin = context.getResources().getDimensionPixelSize(R.dimen.app_horizontal_margin);
       // Tiles fill their grid cell: same gap between tiles in both directions
       int tileWidth = context.getResources().getDimensionPixelSize(R.dimen.tile_size);

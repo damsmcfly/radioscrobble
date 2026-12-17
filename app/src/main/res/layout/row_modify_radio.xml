@@ -27,6 +27,7 @@
             android:id="@id/row_radio_preferred_image_button"
             android:layout_width="50dp"
             android:layout_height="wrap_content"
+            android:layout_alignWithParentIfMissing="true"
             android:layout_centerVertical="true"
             android:layout_toStartOf="@+id/row_modify_radio_move_image_button"
             android:contentDescription="@string/preferred"
