@@ -256,9 +256,6 @@ public class MainActivity extends AppCompatActivity {
     // Set fragment if context is not restored by Android
     if (savedInstanceState == null) {
       setFragment(MainFragment.class);
-    } else if (savedInstanceState.getBoolean(KEY_REOPEN_SETTINGS, false)) {
-      // Theme changed from Settings: back on Settings once screens are restored
-      findViewById(android.R.id.content).post(settingsController::show);
     }
     // Back
     getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -275,6 +272,11 @@ public class MainActivity extends AppCompatActivity {
     }
     // Intent
     handleIntent(getIntent());
+    // Theme changed from Settings: Settings shown straight away, before the
+    // restored station list is ever drawn
+    if ((savedInstanceState != null) && savedInstanceState.getBoolean(KEY_REOPEN_SETTINGS, false)) {
+      settingsController.show();
+    }
   }
 
   @Override
