@@ -363,11 +363,8 @@ public class MainActivity extends AppCompatActivity {
     }
     // Back button?
     final boolean isMainFragment = mainActivityFragment instanceof MainFragment;
-    // A-Z index belongs to the radio list; MainFragment shows it itself
-    if (!isMainFragment) {
-      final View sectionIndexView = findViewById(R.id.section_index_view);
-      sectionIndexView.setVisibility(View.GONE);
-    }
+    // A-Z index: hidden on screen change; the radio list and search results show it themselves
+    findViewById(R.id.section_index_view).setVisibility(View.GONE);
     drawerToggle.setDrawerIndicatorEnabled(isMainFragment);
     toolbar.post(this::attachNavigationTouch);
     drawerLayout.setDrawerLockMode(isMainFragment ? DrawerLayout.LOCK_MODE_UNLOCKED : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);

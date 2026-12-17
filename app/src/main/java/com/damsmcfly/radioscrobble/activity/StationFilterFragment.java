@@ -24,6 +24,7 @@
 
 package com.damsmcfly.radioscrobble.activity;
 
+import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.text.SpannableString;
@@ -52,6 +53,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.damsmcfly.radioscrobble.R;
+import com.damsmcfly.radioscrobble.adapter.SectionIndexView;
 import com.damsmcfly.radioscrobble.adapter.StationRow;
 import com.damsmcfly.radioscrobble.adapter.UiUtils;
 import com.damsmcfly.radioscrobble.model.Radio;
@@ -65,6 +67,12 @@ import java.util.Map;
 // Search page: filter the stations by country, format and genre
 public class StationFilterFragment extends MainActivityFragment {
   private final List<Radio> results = new ArrayList<>();
+  // Displayed: Radio, or String for a letter heading
+  private final List<Object> items = new ArrayList<>();
+  private static final int TYPE_STATION = 0;
+  private static final int TYPE_SECTION = 1;
+  @Nullable
+  private RecyclerView recyclerView;
   // Filter tag per spinner position (null: any)
   private final List<String> countryTags = new ArrayList<>();
   private final List<String> formatTags = new ArrayList<>();
@@ -77,7 +85,7 @@ public class StationFilterFragment extends MainActivityFragment {
   private Spinner genreSpinner;
   private Button showButton;
   @Nullable
-  private RecyclerView.Adapter<RowHolder> adapter;
+  private RecyclerView.Adapter<RecyclerView.ViewHolder> adapter;
   private boolean isShowingResults = false;
 
   @Override
@@ -114,6 +122,7 @@ public class StationFilterFragment extends MainActivityFragment {
     super.onResume();
     getMainActivity().getPlayerController().addCurrentRadioListener(currentRadioListener);
     currentRadioListener.accept(null);
+    updateSectionIndex();
   }
 
   @Override
@@ -136,29 +145,57 @@ public class StationFilterFragment extends MainActivityFragment {
     fill(formatSpinner, formatTags, R.string.any_format, catalog.getFormats(requireContext()));
     fill(genreSpinner, genreTags, R.string.radio_tag, catalog.getGenres());
     showButton.setOnClickListener(v -> showResults(true));
-    final RecyclerView recyclerView = view.findViewById(R.id.filter_recycler_view);
+    recyclerView = view.findViewById(R.id.filter_recycler_view);
     recyclerView.setLayoutManager(new LinearLayoutManager(view.getContext()));
-    final DividerItemDecoration divider = new DividerItemDecoration(view.getContext(), DividerItemDecoration.VERTICAL);
+    // Separator between stations only, not around letter headings
     final Drawable separator = ContextCompat.getDrawable(view.getContext(), R.drawable.list_separator);
     if (separator != null) {
-      divider.setDrawable(separator);
+      recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
+        @Override
+        public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+          for (int i = 0; i < parent.getChildCount(); i++) {
+            final View child = parent.getChildAt(i);
+            final int position = parent.getChildAdapterPosition(child);
+            if ((position >= 0) && (position + 1 < items.size()) &&
+              (items.get(position) instanceof Radio) && (items.get(position + 1) instanceof Radio)) {
+              final int top = child.getBottom();
+              separator.setBounds(parent.getPaddingLeft(), top, parent.getWidth() - parent.getPaddingRight(),
+                top + separator.getIntrinsicHeight());
+              separator.draw(canvas);
+            }
+          }
+        }
+      });
     }
-    recyclerView.addItemDecoration(divider);
-    adapter = new RecyclerView.Adapter<RowHolder>() {
+    adapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
       @NonNull
       @Override
-      public RowHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new RowHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.row_station, parent, false));
+      public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        return (viewType == TYPE_SECTION) ?
+          new RecyclerView.ViewHolder(inflater.inflate(R.layout.row_section, parent, false)) {
+          } :
+          new RowHolder(inflater.inflate(R.layout.row_station, parent, false));
       }
 
       @Override
-      public void onBindViewHolder(@NonNull RowHolder holder, int position) {
-        holder.bind(results.get(position));
+      public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        final Object item = items.get(position);
+        if (holder instanceof RowHolder) {
+          ((RowHolder) holder).bind((Radio) item);
+        } else {
+          ((TextView) holder.itemView).setText((String) item);
+        }
+      }
+
+      @Override
+      public int getItemViewType(int position) {
+        return (items.get(position) instanceof String) ? TYPE_SECTION : TYPE_STATION;
       }
 
       @Override
       public int getItemCount() {
-        return results.size();
+        return items.size();
       }
     };
     recyclerView.setAdapter(adapter);
@@ -278,6 +315,18 @@ public class StationFilterFragment extends MainActivityFragment {
     if (isResults) {
       results.clear();
       results.addAll(match());
+      // Alphabetical, with letter headings, like the station list
+      results.sort(Radios.NAME_ORDER);
+      items.clear();
+      String section = null;
+      for (final Radio radio : results) {
+        final String radioSection = Radios.getSection(radio);
+        if (!radioSection.equals(section)) {
+          section = radioSection;
+          items.add(section);
+        }
+        items.add(radio);
+      }
       if (adapter != null) {
         adapter.notifyDataSetChanged();
       }
@@ -287,10 +336,31 @@ public class StationFilterFragment extends MainActivityFragment {
     }
     formView.setVisibility(isResults ? View.GONE : View.VISIBLE);
     resultsView.setVisibility(isResults ? View.VISIBLE : View.GONE);
+    updateSectionIndex();
     getMainActivity().setToolbarTitle(getTitle());
     if (getActivity() != null) {
       getActivity().invalidateOptionsMenu();
     }
+  }
+
+  // A-Z index on the results; room kept for it on the right
+  private void updateSectionIndex() {
+    if (!isResumed() || (recyclerView == null)) {
+      return;
+    }
+    final SectionIndexView sectionIndexView = getMainActivity().findViewById(R.id.section_index_view);
+    final List<String> sections = new ArrayList<>();
+    for (final Object item : items) {
+      if (item instanceof String) {
+        sections.add((String) item);
+      }
+    }
+    final boolean isShown = isShowingResults && !sections.isEmpty();
+    sectionIndexView.setSections(sections);
+    sectionIndexView.setListener(section -> scrollToListPosition(recyclerView, items.indexOf(section)));
+    sectionIndexView.setVisibility(isShown ? View.VISIBLE : View.GONE);
+    recyclerView.setPaddingRelative(recyclerView.getPaddingStart(), recyclerView.getPaddingTop(),
+      getResources().getDimensionPixelSize(isShown ? R.dimen.section_index_width : R.dimen.app_margin), recyclerView.getPaddingBottom());
   }
 
   private class RowHolder extends RecyclerView.ViewHolder {

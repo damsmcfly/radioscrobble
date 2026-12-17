@@ -40,7 +40,9 @@ import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.damsmcfly.radioscrobble.R;
 import com.damsmcfly.radioscrobble.model.Radios;
 import com.damsmcfly.radioscrobble.service.NetworkProxy;
 
@@ -112,6 +114,46 @@ public abstract class MainActivityFragment extends Fragment {
     // Store scroll position.
     // Note: not saved InstanceState as not necessary for user experience.
     yScrollPosition = container.getScrollY();
+  }
+
+  // The page scrolls as a whole (lists inside the scroll view): bring the item at position to the top
+  void scrollToListPosition(@NonNull RecyclerView recyclerView, int position) {
+    scrollToListPosition(recyclerView, position, true);
+  }
+
+  private void scrollToListPosition(@NonNull RecyclerView recyclerView, int position, boolean isRetryAllowed) {
+    if (!isAdded() || (position < 0)) {
+      return;
+    }
+    View item = null;
+    for (int i = 0; i < recyclerView.getChildCount(); i++) {
+      final View child = recyclerView.getChildAt(i);
+      if (recyclerView.getChildAdapterPosition(child) == position) {
+        item = child;
+        break;
+      }
+    }
+    final androidx.core.widget.NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
+    if (nestedScrollView == null) {
+      return;
+    }
+    if (item == null) {
+      // List not laid out yet (just changed): try once more after layout
+      if (isRetryAllowed) {
+        recyclerView.requestLayout();
+        recyclerView.post(() -> scrollToListPosition(recyclerView, position, false));
+      }
+      return;
+    }
+    // A running fling would override the jump: stop it (zero-speed fling replaces it)
+    nestedScrollView.fling(0);
+    int y = item.getTop();
+    View view = recyclerView;
+    while ((view != null) && (view != nestedScrollView)) {
+      y += view.getTop();
+      view = (view.getParent() instanceof View) ? (View) view.getParent() : null;
+    }
+    nestedScrollView.scrollTo(0, y);
   }
 
   abstract int getLayout();
