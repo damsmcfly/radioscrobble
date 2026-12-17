@@ -140,7 +140,8 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
 
   private class RadioItemTouchHelperCallback extends ItemTouchHelper.Callback {
     private static final int DRAG_FLAGS = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
-    private static final int IDLE_FLAGS = ItemTouchHelper.START | ItemTouchHelper.END;
+    // Swipe right to delete, as in the history
+    private static final int IDLE_FLAGS = ItemTouchHelper.RIGHT;
     private boolean isMoved;
     private final Paint swipePaint = new Paint();
     @Nullable
@@ -206,14 +207,10 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
       int actionState,
       boolean isCurrentlyActive) {
       // Swipe to delete: red background and bin, as in the history
-      if ((actionState == ItemTouchHelper.ACTION_STATE_SWIPE) && (dX != 0)) {
+      if ((actionState == ItemTouchHelper.ACTION_STATE_SWIPE) && (dX > 0)) {
         final View itemView = viewHolder.itemView;
         swipePaint.setColor(0xFFC62828);
-        if (dX > 0) {
-          c.drawRect(itemView.getLeft(), itemView.getTop(), itemView.getLeft() + dX, itemView.getBottom(), swipePaint);
-        } else {
-          c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(), swipePaint);
-        }
+        c.drawRect(itemView.getLeft(), itemView.getTop(), itemView.getLeft() + dX, itemView.getBottom(), swipePaint);
         if (trash == null) {
           trash = ContextCompat.getDrawable(itemView.getContext(), R.drawable.ic_delete_white_24dp);
         }
@@ -222,8 +219,8 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
           final int margin = Math.round(20 * itemView.getResources().getDisplayMetrics().density);
           final int top = itemView.getTop() + (itemView.getHeight() - size) / 2;
           // Shown once the row has moved enough to uncover it
-          if (Math.abs(dX) > margin) {
-            final int left = (dX > 0) ? (itemView.getLeft() + margin) : (itemView.getRight() - margin - size);
+          if (dX > margin) {
+            final int left = itemView.getLeft() + margin;
             trash.setBounds(left, top, left + size, top + size);
             trash.draw(c);
           }
