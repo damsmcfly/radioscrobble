@@ -26,21 +26,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build APKs (open and full flavors, debug-signed)
+      - name: Build APK (open flavor, debug-signed)
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleOpenDebug assembleFullDebug
+          ./gradlew --no-daemon assembleOpenDebug
 
-      # Open: no Google services. Full: with Google Cast.
       - uses: actions/upload-artifact@v4
         with:
           name: radioscrobble-apk
           path: app/build/outputs/apk/open/debug/*.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: radioscrobble-full-apk
-          path: app/build/outputs/apk/full/debug/*.apk
 
       # Release APK (optimized, signed with the release key) to try before publishing
       - name: Build release APK (open flavor, release key)
