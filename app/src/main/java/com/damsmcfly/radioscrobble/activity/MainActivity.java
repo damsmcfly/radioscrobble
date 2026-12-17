@@ -27,6 +27,7 @@ import android.annotation.SuppressLint;
 import android.app.SearchManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -235,7 +236,21 @@ public class MainActivity extends AppCompatActivity {
     // About page
     final View aboutView = LayoutInflater.from(this).inflate(R.layout.view_about, null);
     ((TextView) aboutView.findViewById(R.id.version_name_text_view))
-      .setText(BuildConfig.VERSION_NAME);
+      .setText(getString(R.string.version) + BuildConfig.VERSION_NAME);
+    // Links
+    final String[][] aboutLinks = {
+      {Integer.toString(R.id.about_website_button), "https://www.sweeep.fr"},
+      {Integer.toString(R.id.about_radioupnp_button), "https://github.com/watea/RadioUpnp"},
+      {Integer.toString(R.id.about_scrobblerad_button), "https://github.com/jbwharris/scrobblerad.io"}};
+    for (final String[] aboutLink : aboutLinks) {
+      aboutView.findViewById(Integer.parseInt(aboutLink[0])).setOnClickListener(v -> {
+        try {
+          startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(aboutLink[1])));
+        } catch (Exception exception) {
+          Log.d(LOG_TAG, "About link not opened", exception);
+        }
+      });
+    }
     aboutPage = new Page(this, R.string.title_about).setView(aboutView);
     // Permission page
     final View permissionView = LayoutInflater.from(this).inflate(R.layout.view_permission, null);
