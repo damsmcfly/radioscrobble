@@ -96,7 +96,6 @@ public class StationFilterFragment extends MainActivityFragment {
     return isShowingResults ? R.string.title_search_results : R.string.title_search;
   }
 
-  @Override
   // Search results follow the playing station (name in accent colour)
   private final java.util.function.Consumer<Radio> currentRadioListener = radio -> {
     if (adapter != null) {
