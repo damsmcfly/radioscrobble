@@ -77,6 +77,8 @@ import java.util.List;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
+  private static final String KEY_REOPEN_SETTINGS = "reopen_settings";
+  private boolean isSettingsToReopen = false;
   private static final String LOG_TAG = MainActivity.class.getSimpleName();
   private static final Map<Class<? extends Fragment>, Integer> FRAGMENT_MENU_IDS =
     new HashMap<>() {
@@ -254,6 +256,9 @@ public class MainActivity extends AppCompatActivity {
     // Set fragment if context is not restored by Android
     if (savedInstanceState == null) {
       setFragment(MainFragment.class);
+    } else if (savedInstanceState.getBoolean(KEY_REOPEN_SETTINGS, false)) {
+      // Theme changed from Settings: back on Settings once screens are restored
+      findViewById(android.R.id.content).post(settingsController::show);
     }
     // Back
     getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -316,6 +321,7 @@ public class MainActivity extends AppCompatActivity {
   @Override
   protected void onSaveInstanceState(@NonNull Bundle outState) {
     super.onSaveInstanceState(outState);
+    outState.putBoolean(KEY_REOPEN_SETTINGS, isSettingsToReopen);
     final Fragment currentFragment = getCurrentFragment();
     // Stored to tag activity has been disposed
     if (currentFragment != null) {
@@ -379,6 +385,12 @@ public class MainActivity extends AppCompatActivity {
   // Back to the radio list (bottom navigation "Radios")
   void showRadios() {
     onBottomNavigationSelected(MainFragment.class);
+  }
+
+  // Restart (theme change) and come back to Settings
+  void recreateKeepingSettings() {
+    isSettingsToReopen = true;
+    recreate();
   }
 
   void tell(int message) {

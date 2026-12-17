@@ -115,7 +115,7 @@ class SettingsController {
         sharedPreferences.edit().putString(mainActivity.getString(R.string.key_theme), theme.toString()).apply();
         assert page != null;
         page.dismiss();
-        mainActivity.recreate();
+        mainActivity.recreateKeepingSettings();
       }
     });
     // Layout

@@ -25,6 +25,11 @@
 package com.damsmcfly.radioscrobble.activity;
 
 import android.graphics.drawable.Drawable;
+import android.os.Build;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.DynamicDrawableSpan;
+import android.text.style.ImageSpan;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -48,6 +53,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.damsmcfly.radioscrobble.R;
 import com.damsmcfly.radioscrobble.adapter.StationRow;
+import com.damsmcfly.radioscrobble.adapter.UiUtils;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.Radios;
 import com.damsmcfly.radioscrobble.model.StationCatalog;
@@ -187,12 +193,12 @@ public class StationFilterFragment extends MainActivityFragment {
 
   // "Any …" first, then the values; the count of matching stations follows the choices
   private void fill(@NonNull Spinner spinner, @NonNull List<String> tags, int anyLabel, @NonNull Map<String, String> values) {
-    final List<String> labels = new ArrayList<>();
+    final List<CharSequence> labels = new ArrayList<>();
     tags.clear();
     labels.add(getString(anyLabel));
     tags.add(null);
     for (final Map.Entry<String, String> value : values.entrySet()) {
-      labels.add(value.getKey());
+      labels.add(StationCatalog.FAVORITES_FORMAT.equals(value.getValue()) ? withHeart(value.getKey()) : value.getKey());
       tags.add(value.getValue());
     }
     spinner.setAdapter(new ArrayAdapter<>(requireContext(), R.layout.view_spinner_item, labels));
@@ -207,6 +213,23 @@ public class StationFilterFragment extends MainActivityFragment {
       public void onNothingSelected(AdapterView<?> parent) {
       }
     });
+  }
+
+  // Small accent heart before the label
+  @NonNull
+  private CharSequence withHeart(@NonNull String label) {
+    final Drawable heart = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_white_24dp);
+    if (heart == null) {
+      return label;
+    }
+    final Drawable tinted = heart.mutate();
+    tinted.setTint(UiUtils.getThemeAttributeColor(requireContext(), R.attr.appAccent));
+    final int size = Math.round(15 * getResources().getDisplayMetrics().scaledDensity);
+    tinted.setBounds(0, 0, size, size);
+    final SpannableString result = new SpannableString("\u00A0 " + label);
+    result.setSpan(new ImageSpan(tinted, (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
+      DynamicDrawableSpan.ALIGN_CENTER : DynamicDrawableSpan.ALIGN_BASELINE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    return result;
   }
 
   @Nullable
