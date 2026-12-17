@@ -14,10 +14,26 @@ android {
         versionName = '1.00.00'
     }
 
+    // Release key: given by the build machine (GitHub secrets), never stored in the repository
+    def releaseKeystore = System.getenv('RELEASE_KEYSTORE_FILE')
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv('RELEASE_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('RELEASE_KEY_ALIAS')
+                keyPassword = System.getenv('RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled = true
             proguardFiles = [getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro']
+            if (releaseKeystore) {
+                signingConfig = signingConfigs.release
+            }
         }
     }
 

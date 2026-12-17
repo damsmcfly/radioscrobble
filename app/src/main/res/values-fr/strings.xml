@@ -232,7 +232,7 @@
     </plurals>
     <string name="favorites_filter">Favoris</string>
     <!-- About -->
-    <string name="about_tagline">La radio en ligne qui se souvient de ce que vous avez écouté. Choisissez une station, suivez chaque titre diffusé, scrobblez le tout sur Last.fm ou ListenBrainz, et écoutez-la sur vos enceintes UPnP/DLNA.</string>
+    <string name="about_tagline">La radio en ligne qui se souvient de ce que vous avez écouté. Choisissez une station, suivez chaque titre diffusé, scrobblez le tout sur Last.fm et/ou ListenBrainz, et écoutez-la sur vos enceintes UPnP/DLNA.</string>
     <string name="about_built_on">Construit sur de beaux projets libres</string>
     <string name="about_fork">radioscrobble est un fork de <b>RadioUpnp</b> de Stéphane Treuchot. Merci pour ces bases solides : UPnP/DLNA, réveil, minuterie de veille et bien plus.</string>
     <string name="about_radioupnp">RadioUpnp sur GitHub</string>

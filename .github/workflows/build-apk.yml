@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: ['**']
   workflow_dispatch:
+
+env:
+  RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
 
 jobs:
   build:
@@ -37,3 +41,22 @@ jobs:
         with:
           name: radioscrobble-full-apk
           path: app/build/outputs/apk/full/debug/*.apk
+
+      # Release APK (optimized, signed with the release key) to try before publishing
+      - name: Build release APK (open flavor, release key)
+        if: ${{ env.RELEASE_KEYSTORE_BASE64 != '' }}
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/release.jks" ./gradlew --no-daemon assembleOpenRelease
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('app/build/outputs/apk/open/release/*.apk') != '' }}
+        with:
+          name: radioscrobble-release-apk
+          path: app/build/outputs/apk/open/release/*.apk

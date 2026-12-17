@@ -252,7 +252,7 @@
     <!-- About -->
     <string name="about_copyright" translatable="false">© 2026 Damien Gosset</string>
     <string name="about_fork_copyright" translatable="false">© 2018–2026 Stéphane Treuchot, MIT License</string>
-    <string name="about_tagline">Internet radio that remembers what you heard. Pick a station, follow every track it plays, scrobble it all to Last.fm or ListenBrainz, and play it on your UPnP/DLNA speakers.</string>
+    <string name="about_tagline">Internet radio that remembers what you heard. Pick a station, follow every track it plays, scrobble it all to Last.fm and/or ListenBrainz, and play it on your UPnP/DLNA speakers.</string>
     <string name="about_website" translatable="false">www.sweeep.fr</string>
     <string name="about_built_on">Built on great open work</string>
     <string name="about_fork">radioscrobble is a fork of <b>RadioUpnp</b> by Stéphane Treuchot. Thanks for the solid foundation: UPnP/DLNA, alarm, sleep timer and much more.</string>
