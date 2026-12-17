@@ -33,7 +33,9 @@ import android.content.ServiceConnection;
 import android.icu.text.DateFormatSymbols;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 import android.Manifest;
@@ -105,6 +107,9 @@ class AlarmController {
   private final UserHint batteryOptimisationUserHint;
   @NonNull
   private final TimePicker.OnTimeChangedListener timePickerOnTimeChangedListener;
+  private static final Handler HANDLER = new Handler(Looper.getMainLooper());
+  private static final long SERVICE_WAIT_MS = 3000;
+  private boolean isLaunchPending = false;
   private final ServiceConnection alarmConnection = new ServiceConnection() {
     @Override
     public void onServiceConnected(ComponentName componentName, IBinder service) {
@@ -114,6 +119,11 @@ class AlarmController {
           onOffButton.setChecked(false);
         }
       });
+      // Alarm page asked before the service was back (e.g. return from Android settings)
+      if (isLaunchPending) {
+        isLaunchPending = false;
+        launch();
+      }
     }
 
     @Override
@@ -188,7 +198,16 @@ class AlarmController {
 
   void launch() {
     if (alarmService == null) {
-      mainActivity.tell(R.string.alarm_not_available);
+      // Service is (re)connecting, e.g. just back from Android settings: open once connected
+      if (!isLaunchPending) {
+        isLaunchPending = true;
+        HANDLER.postDelayed(() -> {
+          if (isLaunchPending) {
+            isLaunchPending = false;
+            mainActivity.tell(R.string.alarm_not_available);
+          }
+        }, SERVICE_WAIT_MS);
+      }
       return;
     }
     final AlarmManager alarmManager = (AlarmManager) mainActivity.getSystemService(Context.ALARM_SERVICE);
