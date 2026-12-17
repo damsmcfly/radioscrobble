@@ -127,12 +127,10 @@ public class SectionIndexView extends View {
     final int index = (int) Math.floor((event.getY() - top) / step);
     switch (event.getActionMasked()) {
       case MotionEvent.ACTION_DOWN:
-        // Only the letters area reacts
-        if ((index < 0) || (index >= sections.size())) {
-          return false;
-        }
         getParent().requestDisallowInterceptTouchEvent(true);
-        select(index);
+        // New gesture: always jumps, even to the letter of the previous one
+        selected = -1;
+        select(Math.max(0, Math.min(sections.size() - 1, index)));
         return true;
       case MotionEvent.ACTION_MOVE:
         select(Math.max(0, Math.min(sections.size() - 1, index)));

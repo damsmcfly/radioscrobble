@@ -122,16 +122,6 @@ public class MainFragment extends MainActivityFragment {
     updateSectionIndex();
   }
 
-  @Override
-  public void onPause() {
-    super.onPause();
-    // Index belongs to this screen only
-    if (sectionIndexView != null) {
-      sectionIndexView.setListener(null);
-      sectionIndexView.setVisibility(View.GONE);
-      sectionIndexView = null;
-    }
-  }
 
   @Override
   public void onDestroy() {
@@ -333,15 +323,36 @@ public class MainFragment extends MainActivityFragment {
 
   // The page scrolls as a whole: bring the letter heading to the top
   private void scrollToSection(@NonNull String section) {
-    if (radiosMainAdapter == null) {
+    scrollToSection(section, true);
+  }
+
+  private void scrollToSection(@NonNull String section, boolean isRetryAllowed) {
+    if ((radiosMainAdapter == null) || !isAdded()) {
       return;
     }
-    final RecyclerView.LayoutManager layoutManager = radiosRecyclerView.getLayoutManager();
-    final View heading = (layoutManager == null) ? null : layoutManager.findViewByPosition(radiosMainAdapter.getSectionPosition(section));
+    final int position = radiosMainAdapter.getSectionPosition(section);
+    View heading = null;
+    for (int i = 0; i < radiosRecyclerView.getChildCount(); i++) {
+      final View child = radiosRecyclerView.getChildAt(i);
+      if (radiosRecyclerView.getChildAdapterPosition(child) == position) {
+        heading = child;
+        break;
+      }
+    }
     final NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
-    if ((heading == null) || (nestedScrollView == null)) {
+    if (nestedScrollView == null) {
       return;
     }
+    if (heading == null) {
+      // List not laid out yet (just changed): try once more after layout
+      if (isRetryAllowed && (position >= 0)) {
+        radiosRecyclerView.requestLayout();
+        radiosRecyclerView.post(() -> scrollToSection(section, false));
+      }
+      return;
+    }
+    // A running fling would override the jump: stop it (zero-speed fling replaces it)
+    nestedScrollView.fling(0);
     int y = heading.getTop();
     View view = radiosRecyclerView;
     while ((view != null) && (view != nestedScrollView)) {
