@@ -237,24 +237,28 @@ public final class StationCatalog {
   // Filter values present in the database, label -> tag
   @NonNull
   public Map<String, String> getCountries() {
-    final TreeMap<String, String> result = new TreeMap<>();
+    // Sorted by name, shown with the flag first
+    final TreeMap<String, Entry> byName = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     for (final Entry entry : entries.values()) {
       if (entry.country != null) {
-        result.put(entry.getCountryName(), entry.country);
+        byName.put(entry.getCountryName(), entry);
       }
+    }
+    final Map<String, String> result = new LinkedHashMap<>();
+    for (final Map.Entry<String, Entry> item : byName.entrySet()) {
+      final String flag = item.getValue().getCountryFlag();
+      result.put((flag.isEmpty() ? "" : flag + "  ") + item.getKey(), item.getValue().country);
     }
     return result;
   }
+
 
   @NonNull
   public Map<String, String> getFormats(@NonNull Context context) {
     final Map<String, String> result = new LinkedHashMap<>();
     // The user's own stations first, as a format of their own
-    for (final Entry entry : entries.values()) {
-      if (entry.isCustom) {
-        result.put(context.getString(R.string.my_stations), CUSTOM_FORMAT);
-        break;
-      }
+    if (hasOwnStations()) {
+      result.put(context.getString(R.string.my_stations), CUSTOM_FORMAT);
     }
     for (final Map.Entry<String, String> format : FORMATS.entrySet()) {
       for (final Entry entry : entries.values()) {
@@ -509,6 +513,22 @@ public final class StationCatalog {
     }
   }
 
+  // Stations the user added: custom database entries, or stations
+  // without database entry (imported, or added before the database)
+  public boolean isOwnStation(@NonNull Radio radio) {
+    final Entry entry = getEntry(radio.getCatalogId());
+    return (entry == null) || entry.isCustom;
+  }
+
+  public boolean hasOwnStations() {
+    for (final Radio radio : new ArrayList<>(Radios.getInstance())) {
+      if (isOwnStation(radio)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public static final class Entry {
     @NonNull
     public final String id;
@@ -558,9 +578,26 @@ public final class StationCatalog {
       if (country == null) {
         return "";
       }
-      final String code = COUNTRY_CODES.containsKey(country) ? COUNTRY_CODES.get(country) : country.toUpperCase(Locale.ROOT);
+      final String code = getCountryCode();
       final String name = new Locale("", code).getDisplayCountry();
       return name.isEmpty() ? code : name;
+    }
+
+    @NonNull
+    private String getCountryCode() {
+      return (country == null) ? "" :
+        COUNTRY_CODES.containsKey(country) ? COUNTRY_CODES.get(country) : country.toUpperCase(Locale.ROOT);
+    }
+
+    // Flag emoji from the two-letter code, or empty
+    @NonNull
+    public String getCountryFlag() {
+      final String code = getCountryCode();
+      if ((code.length() != 2) || !Character.isLetter(code.charAt(0)) || !Character.isLetter(code.charAt(1))) {
+        return "";
+      }
+      return new String(Character.toChars(0x1F1E6 + code.charAt(0) - 'A')) +
+        new String(Character.toChars(0x1F1E6 + code.charAt(1) - 'A'));
     }
 
     // Formats and genres, as shown to the user

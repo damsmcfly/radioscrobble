@@ -47,6 +47,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.damsmcfly.radioscrobble.R;
+import com.damsmcfly.radioscrobble.adapter.StationRow;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.Radios;
 import com.damsmcfly.radioscrobble.model.StationCatalog;
@@ -205,7 +206,15 @@ public class StationFilterFragment extends MainActivityFragment {
     final List<Radio> matching = new ArrayList<>();
     for (final Radio radio : Radios.getInstance()) {
       final StationCatalog.Entry entry = catalog.getEntry(radio.getCatalogId());
-      if ((entry == null) ? isAny : entry.matches(country, format, genre)) {
+      final boolean isMatching;
+      if (StationCatalog.CUSTOM_FORMAT.equals(format)) {
+        // My stations, still narrowed by country and genre when they have them
+        isMatching = catalog.isOwnStation(radio) &&
+          ((entry == null) ? ((country == null) && (genre == null)) : entry.matches(country, null, genre));
+      } else {
+        isMatching = (entry == null) ? isAny : entry.matches(country, format, genre);
+      }
+      if (isMatching) {
         matching.add(radio);
       }
     }
@@ -242,27 +251,12 @@ public class StationFilterFragment extends MainActivityFragment {
   }
 
   private class RowHolder extends RecyclerView.ViewHolder {
-    @NonNull
-    private final ImageView iconImageView;
-    @NonNull
-    private final TextView nameTextView;
-    @NonNull
-    private final TextView locationTextView;
-    @NonNull
-    private final TextView tagsTextView;
     @Nullable
     private Radio radio;
 
     RowHolder(@NonNull View itemView) {
       super(itemView);
-      iconImageView = itemView.findViewById(R.id.row_station_icon);
-      nameTextView = itemView.findViewById(R.id.row_station_name);
-      locationTextView = itemView.findViewById(R.id.row_station_location);
-      tagsTextView = itemView.findViewById(R.id.row_station_tags);
-      final GradientDrawable rounded = new GradientDrawable();
-      rounded.setCornerRadius(5 * itemView.getResources().getDisplayMetrics().density);
-      iconImageView.setBackground(rounded);
-      iconImageView.setClipToOutline(true);
+      StationRow.setUp(itemView);
       // Tap: play the station and show the card
       itemView.setOnClickListener(v -> {
         if (radio != null) {
@@ -274,16 +268,7 @@ public class StationFilterFragment extends MainActivityFragment {
 
     void bind(@NonNull Radio radio) {
       this.radio = radio;
-      final StationCatalog.Entry entry = StationCatalog.get(itemView.getContext()).getEntry(radio.getCatalogId());
-      iconImageView.setImageBitmap(radio.getIcon());
-      nameTextView.setText(radio.getName());
-      setText(locationTextView, (entry == null) ? null : entry.location);
-      setText(tagsTextView, (entry == null) ? null : entry.getTagsLabel());
-    }
-
-    private void setText(@NonNull TextView textView, @Nullable String text) {
-      textView.setText(text);
-      textView.setVisibility(((text == null) || text.isEmpty()) ? View.GONE : View.VISIBLE);
+      StationRow.bind(itemView, radio);
     }
   }
 }

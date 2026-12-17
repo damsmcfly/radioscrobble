@@ -1,7 +1,7 @@
 const stations = {
   "5050": {
     stationName: "50/50 - Radio Granville",
-    tags: ["fr", "independent", "indie", "alt"],
+    tags: ["fr", "independent", "indie", "alt", "justmusic", "eclectic", "online"],
   },
   "88nine": {
     stationName: "88Nine - Radio Milwaukee",
@@ -361,7 +361,7 @@ const stations = {
   },
   lemellotron: {
     stationName: "Le Mellotron",
-    tags: ["fr", "chill", "electronic"],
+    tags: ["fr", "chill", "electronic", "justmusic", "eclectic", "online"],
   },
   lightning100: {
     stationName: "Lightning 100",

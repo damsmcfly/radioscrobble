@@ -53,6 +53,8 @@ import java.util.function.Supplier;
 public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.ViewHolder> {
   private static final int TYPE_RADIO = 0;
   private static final int TYPE_SECTION = 1;
+  // Row layout: same rows as the search results
+  private static final int TYPE_ROW = 2;
   // Displayed items: Radio, or String for a section heading (whole list only).
   // No initializer: set by setRadios() from the super constructor.
   private List<Object> items;
@@ -82,9 +84,15 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
   @Override
   @NonNull
   public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-    return (viewType == TYPE_SECTION) ?
-      new SectionViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.row_section, parent, false)) :
-      new ViewHolder(getView(parent));
+    final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+    switch (viewType) {
+      case TYPE_SECTION:
+        return new SectionViewHolder(inflater.inflate(R.layout.row_section, parent, false));
+      case TYPE_ROW:
+        return new RowViewHolder(inflater.inflate(R.layout.row_station, parent, false));
+      default:
+        return new ViewHolder(getView(parent));
+    }
   }
 
   @Override
@@ -104,7 +112,8 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
 
   @Override
   public int getItemViewType(int position) {
-    return (items.get(position) instanceof String) ? TYPE_SECTION : TYPE_RADIO;
+    return (items.get(position) instanceof String) ? TYPE_SECTION :
+      isTileLayout.getAsBoolean() ? TYPE_RADIO : TYPE_ROW;
   }
 
   @Override
@@ -221,6 +230,33 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
     }
   }
 
+  // Row layout: logo | name, location, formats and genres; playing station name in accent
+  public class RowViewHolder extends ViewHolder {
+    private final int accentColor;
+    private final int nameColor;
+
+    RowViewHolder(@NonNull View itemView) {
+      super(itemView, R.id.row_station_name);
+      StationRow.setUp(itemView);
+      accentColor = UiUtils.getThemeAttributeColor(itemView.getContext(), R.attr.appAccent);
+      nameColor = UiUtils.getThemeAttributeColor(itemView.getContext(), android.R.attr.textColorPrimary);
+      // Whole row reacts, not only the name
+      radioTextView.setOnClickListener(null);
+      radioTextView.setOnLongClickListener(null);
+      radioTextView.setClickable(false);
+      radioTextView.setLongClickable(false);
+      itemView.setOnClickListener(v -> listener.onClick(radio));
+      itemView.setOnLongClickListener(v -> ((Listener) listener).onLongClick(radio.getWebPageUri()));
+    }
+
+    @Override
+    void setView(@NonNull Radio radio) {
+      this.radio = radio;
+      StationRow.bind(itemView, radio);
+      radioTextView.setTextColor((radio == currentRadio) ? accentColor : nameColor);
+    }
+  }
+
   // Letter heading; not clickable
   public class SectionViewHolder extends ViewHolder {
     SectionViewHolder(@NonNull View itemView) {
@@ -260,7 +296,11 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
     private int tileIconSize = 0;
 
     ViewHolder(@NonNull View itemView) {
-      super(itemView, R.id.row_radio_name_text_view);
+      this(itemView, R.id.row_radio_name_text_view);
+    }
+
+    ViewHolder(@NonNull View itemView, int textViewId) {
+      super(itemView, textViewId);
       // Neutral tiles; the playing radio uses the accent colour
       backgroundColor = getTextViewColor(R.attr.barColor);
       currentBackgroundColor = getTextViewColor(R.attr.appAccent);
