@@ -33,7 +33,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: radioscrobble-apk
+          name: test-build
           path: app/build/outputs/apk/open/debug/*.apk
 
       # Release APK (optimized, signed with the release key) to try before publishing
@@ -52,5 +52,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ hashFiles('app/build/outputs/apk/open/release/*.apk') != '' }}
         with:
-          name: radioscrobble-release-apk
+          name: test-build-release-signed
           path: app/build/outputs/apk/open/release/*.apk
