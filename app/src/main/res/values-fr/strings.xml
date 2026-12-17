@@ -44,7 +44,7 @@
     <string name="information_press">Cliquer sur l\'icône de la radio en cours affiche la liste de lecture actuelle</string>
     <string name="information_select_press">Cliquer (resp. appui long) sur un titre copie ses informations (resp. celles de toute la liste) dans le presse-papiers</string>
     <string name="dlna_enable">Appui court ou long: recherche les périphériques UPnP/DLNA.\n\nLa connexion peut nécessiter une autorisation.\nUn mauvais Wifi peut nuire à la qualité de la connexion.</string>
-    <string name="preferred_radios">N\'affiche que les radios favorites.\nLes radios favorites se définissent dans l\'écran Modifier.</string>
+    <string name="preferred_radios">Seules vos radios favorites s\'affichent ici.\nTouchez le cœur dans le lecteur pour ajouter la radio en cours, et le bouton de modification pour les réordonner.</string>
     <string name="wait_search">Recherche en cours.\nCela peut prendre du temps, veuillez patienter&#8230;</string>
     <string name="icon_updated">Icône mise à jour!</string>
     <string name="donation_description">radioscrobble est gratuit, sans pub, et ne vendra jamais ce que tu écoutes. Il carbure à la curiosité, aux soirées qui finissent tard et à un amour déraisonnable de la radio.\n\nS\'il t\'a fait découvrir un morceau que tu n\'arrives plus à te sortir de la tête, aide-moi à m\'offrir une bière (ou un café, je ne suis pas difficile).\n\nChaque don file droit dans la caisse à bières, qui, comme chacun sait, est la source des meilleures fonctionnalités.</string>

@@ -53,7 +53,7 @@
     <string name="information_press">Click on playing radio icon to display current playlist</string>
     <string name="information_select_press">Click (resp. long press) song to copy song (resp. whole list) information to clipboard</string>
     <string name="dlna_enable">Short or Long press: search UPnP/DLNA devices.\n\nConnection may need connection authorization.\nBad Wifi may hinder connection quality.</string>
-    <string name="preferred_radios">Display only preferred radios.\nPreferred radios are set in Modify screen.</string>
+    <string name="preferred_radios">Only your favorites are shown here.\nTap the heart in the player to add the playing station, and the edit button to reorder them.</string>
     <string name="wait_search">Search in progress.\nMay take some time, please wait&#8230;</string>
     <string name="icon_updated">Icon updated!</string>
     <string name="donation_description">radioscrobble is free, has no ads, and will never sell what you listen to. It runs on curiosity, late evenings and an unreasonable love of radio.\n\nIf it helped you find a song you now can\'t stop humming, help me buy a beer (or a coffee, I\'m not picky).\n\nEvery donation goes straight into the beer fund, which, as everyone knows, is where the best features come from.</string>

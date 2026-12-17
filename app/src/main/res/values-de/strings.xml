@@ -44,7 +44,7 @@
     <string name="information_press">Ein Klick auf das Icon des eingestellten Senders zeigt die vergangene Wiedergabeliste an</string>
     <string name="information_select_press">Ein Klick auf den Titel kopiert die Titelinformation in die Zwischenablage, ein langer Klick kopiert die gesamte Wiedergabeliste</string>
     <string name="dlna_enable">Ein Klick auf diesen Button startet die Suche nach UPnP/DLNA-Geräte.\n\nEventuell ist eine Anmeldung zum Verbinden notwendig.\nEine schlechte WLAN-Verbindung behindert die Übertragungsqualität.</string>
-    <string name="preferred_radios">Hier werden nur die Favoriten angezeigt.\nDie Lieblingssender werden über den Menüpunkt <b>Bearbeiten</b> eingestellt.</string>
+    <string name="preferred_radios">Hier werden nur Ihre Favoriten angezeigt.\nTippen Sie im Player auf das Herz, um den laufenden Sender hinzuzufügen, und auf Bearbeiten, um sie neu anzuordnen.</string>
     <string name="wait_search">Die Suche läuft.\nDas könnte etwas dauern, bitte warten&#8230;</string>
     <string name="icon_updated">Icon aktualisiert!</string>
     <string name="donation_description">Finden Sie diese App nützlich?\nUnterstützen Sie deren Entwicklung mit einer Spende an den Entwickler.\nVielen Dank!</string>

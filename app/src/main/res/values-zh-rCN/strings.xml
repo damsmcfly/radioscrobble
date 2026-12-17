@@ -44,7 +44,7 @@
     <string name="information_press">点击正在播放的电台图标显示当前播放列表</string>
     <string name="information_select_press">点击（或长按）歌曲可复制歌曲（或整个列表）信息到剪贴板</string>
     <string name="dlna_enable">短按或长按：搜索 UPnP/DLNA 设备。\n\n连接可能需要授权。\nWi-Fi 信号差可能影响连接质量。</string>
-    <string name="preferred_radios">仅显示收藏的电台。\n收藏电台可在编辑界面中设置。</string>
+    <string name="preferred_radios">这里只显示收藏的电台。\n点按播放器中的心形图标可收藏正在播放的电台，点按编辑按钮可调整顺序。</string>
     <string name="wait_search">正在搜索。\n可能需要一些时间，请稍候&#8230;</string>
     <string name="icon_updated">图标已更新！</string>
     <string name="donation_description">您觉得此应用有用吗？\n请通过向开发者捐赠来支持其开发。\n非常感谢！</string>
