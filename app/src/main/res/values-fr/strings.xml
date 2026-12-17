@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="radio_service_description">Diffuse la radio pour l\'application RadioUpnp</string>
-    <string name="upnp_service_description">Gère les périphériques UPnP/DLNA pour l\'application RadioUpnp</string>
-    <string name="alarm_service_description">Gère les alarmes pour l\'application RadioUpnp</string>
+    <string name="radio_service_description">Diffuse la radio pour l\'application radioscrobble</string>
+    <string name="upnp_service_description">Gère les périphériques UPnP/DLNA pour l\'application radioscrobble</string>
+    <string name="alarm_service_description">Gère les alarmes pour l\'application radioscrobble</string>
     <string name="credit">Crédits:</string>
     <string name="free_software">Ceci est un logiciel libre; voir les sources pour les conditions de copie.</string>
     <string name="version">Version: </string>
@@ -14,8 +14,6 @@
     <string name="radio_connection_waiting">Le service radio démarre, veuillez patienter&#8230;</string>
     <string name="radio_no_radio">Aucune radio</string>
     <string name="radio_no_playlist">Aucune liste de lecture disponible!</string>
-    <string name="radio_search_1">Résultats de l\'annuaire radio-browser.info (200 max.).</string>
-    <string name="radio_search_3">Les résultats viennent d\'un annuaire public ; certains peuvent être obsolètes ou ne pas fonctionner.</string>
     <string name="dlna_selection">Sélection du périphérique UPnP/DLNA:\n%s</string>
     <string name="no_dlna_selection">Aucun périphérique UPnP/DLNA sélectionné.</string>
     <string name="radio_name">Nom</string>
@@ -51,7 +49,6 @@
     <string name="icon_updated">Icône mise à jour!</string>
     <string name="donation_description">Cette application vous est-elle utile?\nSoutenez son développement en faisant un don au développeur.\nMerci beaucoup!</string>
     <string name="donation_google_android_market_description">(Google prélève une commission de 15%)</string>
-    <string name="radio_search_failure">Échec de la récupération des données depuis le serveur! Veuillez réessayer plus tard&#8230;</string>
     <string name="upnp_error">Échec du service UPnP, veuillez vérifier que le réseau est disponible!</string>
     <string name="preferred">Favori</string>
     <string name="report_error">Erreur, le rapport n\'a pas pu être généré!</string>
@@ -78,7 +75,7 @@
     <string name="no_radio_available">Aucune radio sélectionnée disponible, veuillez lancer une radio!</string>
     <string name="alarm_radio">Par défaut, la dernière radio écoutée.</string>
     <string name="alarm_can_not_be_set">Android ne permet pas de régler une alarme!</string>
-    <string name="alarm_not_allowed">Pour vous réveiller à l\'heure, RadioUpnp doit pouvoir programmer des alarmes exactes. Touchez Autoriser, puis activez « Autoriser la définition d\'alarmes et de rappels ».</string>
+    <string name="alarm_not_allowed">Pour vous réveiller à l\'heure, radioscrobble doit pouvoir programmer des alarmes exactes. Touchez Autoriser, puis activez « Autoriser la définition d\'alarmes et de rappels ».</string>
     <string name="sleep">Astuce : touchez deux fois le bouton lecture/pause pour lancer ou annuler la minuterie.</string>
     <string name="sleep_set">Minuterie de veille réglée sur %d minutes!</string>
     <string name="sleep_cancelled">Veille annulée!</string>

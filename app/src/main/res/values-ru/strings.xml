@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="radio_service_description">Потоковое радио для приложения RadioUpnp</string>
-    <string name="upnp_service_description">Обработка устройств UPnP/DLNA для приложения RadioUpnp</string>
-    <string name="alarm_service_description">Обработка будильников для приложения RadioUpnp</string>
+    <string name="radio_service_description">Потоковое радио для приложения radioscrobble</string>
+    <string name="upnp_service_description">Обработка устройств UPnP/DLNA для приложения radioscrobble</string>
+    <string name="alarm_service_description">Обработка будильников для приложения radioscrobble</string>
     <string name="credit">Авторы:</string>
     <string name="free_software">Это свободное программное обеспечение; условия копирования смотрите в исходных кодах.</string>
     <string name="version">Версия: </string>
@@ -14,8 +14,6 @@
     <string name="radio_connection_waiting">Сервис радио запускается, подождите&#8230;</string>
     <string name="radio_no_radio">Нет радиостанций</string>
     <string name="radio_no_playlist">Нет доступных плейлистов!</string>
-    <string name="radio_search_1">Поиск в онлайн-базе радиостанций (максимум 200 результатов):</string>
-    <string name="radio_search_3">Учтите, что <b>RadioUpnp</b> не несёт ответственности за содержимое; оно может быть устаревшим или недействительным.</string>
     <string name="dlna_selection">Выбор устройства UPnP/DLNA:\n%s</string>
     <string name="no_dlna_selection">Не выбрано ни одного устройства UPnP/DLNA.</string>
     <string name="radio_name">НАЗВАНИЕ РАДИОСТАНЦИИ</string>
@@ -51,7 +49,6 @@
     <string name="icon_updated">Иконка обновлена!</string>
     <string name="donation_description">Считаете это приложение полезным?\nПоддержите его разработку, отправив пожертвование разработчику.\nБольшое спасибо!</string>
     <string name="donation_google_android_market_description">(Google взимает комиссию 15%)</string>
-    <string name="radio_search_failure">Не удалось получить данные с сервера! Пожалуйста, повторите позже&#8230;</string>
     <string name="upnp_error">Сбой службы UPnP, проверьте доступность сети!</string>
     <string name="preferred">Избранное</string>
     <string name="report_error">Ошибка, не удалось сгенерировать отчёт!</string>
@@ -78,7 +75,7 @@
     <string name="no_radio_available">Нет выбранной радиостанции, пожалуйста, включите радио!</string>
     <string name="alarm_radio">Будильник установлен на последнюю прослушанную радиостанцию:</string>
     <string name="alarm_can_not_be_set">Android не позволяет установить будильник!</string>
-    <string name="alarm_not_allowed">Пожалуйста, разрешите будильник для RadioUpnp.</string>
+    <string name="alarm_not_allowed">Пожалуйста, разрешите будильник для radioscrobble.</string>
     <string name="sleep">Длительность таймера сна; его также можно установить (или отменить) <b>двойным нажатием</b> на значок воспроизведения/паузы:</string>
     <string name="sleep_set">Таймер сна на %d мин установлен!</string>
     <string name="sleep_cancelled">Таймер сна отменён!</string>

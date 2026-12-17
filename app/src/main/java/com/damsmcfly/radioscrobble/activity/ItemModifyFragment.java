@@ -1,0 +1,132 @@
+/*
+ * Copyright (c) 2018-2026. Stephane Treuchot
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights to
+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+ * of the Software, and to permit persons to whom the Software is furnished to
+ * do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ * OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+package com.damsmcfly.radioscrobble.activity;
+
+import android.os.Bundle;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.damsmcfly.radioscrobble.R;
+import com.damsmcfly.radioscrobble.model.Radio;
+import com.damsmcfly.radioscrobble.model.Radios;
+import com.damsmcfly.radioscrobble.model.StationCatalog;
+
+import java.net.URL;
+
+public class ItemModifyFragment extends ItemFragment {
+  @Nullable
+  private Radio radio;
+
+  @Override
+  public void onCreate(@Nullable Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    if (savedInstanceState != null) {
+      final String id = savedInstanceState.getString(getString(R.string.key_radio_id));
+      if (id != null) {
+        if (Radios.isInit()) {
+          radio = Radios.getInstance().getRadioFromId(id);
+        } else {
+          Radios.getInstance().addListener(new Radios.Listener() {
+            @Override
+            public void onInitEnd() {
+              radio = Radios.getInstance().getRadioFromId(id);
+              Radios.getInstance().removeListener(this);
+              if (getView() != null) {
+                updateView();
+              }
+            }
+          });
+        }
+      }
+    }
+  }
+
+  @Override
+  public void onSaveInstanceState(@NonNull Bundle outState) {
+    super.onSaveInstanceState(outState);
+    if (radio != null) {
+      outState.putString(getString(R.string.key_radio_id), radio.getId());
+    }
+  }
+
+  // Screens are shown immediately, so the view may already exist: fill it then
+  void set(@NonNull Radio radio) {
+    this.radio = radio;
+    if (getView() != null) {
+      updateView();
+    }
+  }
+
+  @Override
+  void onCreateView(@NonNull View view, @Nullable ViewGroup container) {
+    super.onCreateView(view, container);
+    updateView();
+  }
+
+  @Override
+  int getTitle() {
+    return R.string.title_item_modify;
+  }
+
+  @Override
+  boolean onMenuItemSelected(@NonNull MenuItem item) {
+    if (!super.onMenuItemSelected(item)) {
+      if (radio != null) {
+        radio.setName(getRadioName());
+        assert urlWatcher.url != null;
+        radio.setURL(urlWatcher.url);
+        radio.setWebPageURL(webPageWatcher.url);
+        assert getIcon() != null;
+        radio.setIcon(getIcon());
+        // Custom station files follow the changes (database stations are never modified)
+        final String catalogId = radio.getCatalogId();
+        if ((catalogId != null) && catalogId.startsWith(StationCatalog.CUSTOM_PREFIX)) {
+          StationCatalog.get(requireContext()).saveCustom(requireContext(), radio);
+        }
+        if (!Radios.getInstance().modify(radio)) {
+          tell(R.string.radio_database_update_failed);
+        }
+      }
+      onBackPressed();
+    }
+    // Always true
+    return true;
+  }
+
+  private void updateView() {
+    if (radio != null) {
+      nameEditText.setText(radio.getName());
+      urlEditText.setText(radio.getURL().toString());
+      final URL webPageURL = radio.getWebPageURL();
+      if (webPageURL != null) {
+        webPageEditText.setText(webPageURL.toString());
+      }
+      setRadioIcon(radio.getIcon());
+    }
+  }
+}

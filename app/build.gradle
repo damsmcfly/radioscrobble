@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = 'com.watea.radio_upnp'
+    namespace = 'com.damsmcfly.radioscrobble'
     compileSdk = 37
 
     defaultConfig {
-        applicationId = 'com.watea.radio_upnp'
+        applicationId = 'com.damsmcfly.radioscrobble'
         minSdk = 26
         targetSdk = 37
         versionCode = 302039
@@ -15,11 +15,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            // Test builds install next to the official app
-            applicationIdSuffix = '.ui'
-            versionNameSuffix = '-ui'
-        }
         release {
             minifyEnabled = true
             proguardFiles = [getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro']

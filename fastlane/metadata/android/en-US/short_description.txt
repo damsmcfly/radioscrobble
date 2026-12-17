@@ -1,1 +1,0 @@
-Minimalist internet radio with UPnP/DLNA & Google Cast support

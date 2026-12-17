@@ -6,9 +6,9 @@
         <item>1,50 €</item>
     </string-array>
     <string-array name="google_products">
-        <item>radio_upnp.donation.1</item>
-        <item>radio_upnp.donation.2</item>
-        <item>radio_upnp.donation.3</item>
+        <item>radioscrobble.donation.1</item>
+        <item>radioscrobble.donation.2</item>
+        <item>radioscrobble.donation.3</item>
     </string-array>
     <string-array name="bitrates_array">
         <item>64</item>

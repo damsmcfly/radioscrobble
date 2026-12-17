@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="radio_service_description">Streams radio for RadioUpnp app</string>
-    <string name="upnp_service_description">Handles UPnP/DLNA devices for RadioUpnp app</string>
-    <string name="alarm_service_description">Handles alarms for RadioUpnp app</string>
+    <string name="radio_service_description">Streams radio for radioscrobble app</string>
+    <string name="upnp_service_description">Handles UPnP/DLNA devices for radioscrobble app</string>
+    <string name="alarm_service_description">Handles alarms for radioscrobble app</string>
     <string name="credit">Credit:</string>
     <string name="free_software">Dies ist eine freie Software; die Lizenzbedingungen finden Sie in den Quelldateien.</string>
     <string name="version">Version: </string>
@@ -14,8 +14,6 @@
     <string name="radio_connection_waiting">Sender-Service startet, bitte warten&#8230;</string>
     <string name="radio_no_radio">Keine Sender</string>
     <string name="radio_no_playlist">Wiedergabeliste nicht verfügbar!</string>
-    <string name="radio_search_1">Suche in der Online-Sender-Datenbank (max. 200 Ergebnisse):</string>
-    <string name="radio_search_3">Bitte beachte, dass <b>RadioUpnp</b> nicht für den Inhalt verantwortlich und dieser möglicherweise veraltet oder fehlerhaft ist.</string>
     <string name="dlna_selection">UPnP/DLNA-Geräteauswahl:\n%s</string>
     <string name="no_dlna_selection">Kein UPnP/DLNA-Gerät ausgewählt.</string>
     <string name="radio_name">SENDERNAME</string>
@@ -51,7 +49,6 @@
     <string name="icon_updated">Icon aktualisiert!</string>
     <string name="donation_description">Finden Sie diese App nützlich?\nUnterstützen Sie deren Entwicklung mit einer Spende an den Entwickler.\nVielen Dank!</string>
     <string name="donation_google_android_market_description">(Google erhebt eine Gebühr von 15%)</string>
-    <string name="radio_search_failure">Das Abrufen der Daten vom Server ist fehlgeschlagen! Bitte später probieren&#8230;</string>
     <string name="upnp_error">UPnP-Service ist fehlgeschlagen, bitte kontrolliere die Netzwerkverbindung!</string>
     <string name="preferred">Bevorzugt</string>
     <string name="report_error">Fehler beim Generieren des Reportes!</string>
@@ -78,7 +75,7 @@
     <string name="no_radio_available">Kein ausgewählter Sender vorhanden, bitte spiele einen Sender!</string>
     <string name="alarm_radio">Wecker mit dem zuletzt gespielten Sender einrichten:</string>
     <string name="alarm_can_not_be_set">Android erlaubt nicht das Einrichten eines Weckers!</string>
-    <string name="alarm_not_allowed">Bitte erlaube RadioUpnp das Einrichten von Wecker.</string>
+    <string name="alarm_not_allowed">Bitte erlaube radioscrobble das Einrichten von Wecker.</string>
     <string name="sleep">Dauer des Einschlaf-Timers; er wird auch durch einen <b>Doppelklick</b> auf die Wiedergabe/Pause-Taste aktiviert/abgebrochen:</string>
     <string name="sleep_set">%d Minuten Einschlaf-Timer aktiviert!</string>
     <string name="sleep_cancelled">Einschlaf-Timer abgebrochen!</string>

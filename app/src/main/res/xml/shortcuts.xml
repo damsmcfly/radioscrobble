@@ -5,8 +5,8 @@
 
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="com.watea.radio_upnp.activity.MainActivity"
-            android:targetPackage="com.watea.radio_upnp" />
+            android:targetClass="com.damsmcfly.radioscrobble.activity.MainActivity"
+            android:targetPackage="com.damsmcfly.radioscrobble" />
 
     </capability>
 
@@ -14,8 +14,8 @@
 
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
-            android:targetClass="com.watea.radio_upnp.activity.MainActivity"
-            android:targetPackage="com.watea.radio_upnp">
+            android:targetClass="com.damsmcfly.radioscrobble.activity.MainActivity"
+            android:targetPackage="com.damsmcfly.radioscrobble">
 
             <parameter
                 android:name="media.name"
