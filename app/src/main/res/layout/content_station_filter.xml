@@ -81,7 +81,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:nestedScrollingEnabled="false"
-            android:paddingHorizontal="@dimen/app_margin" />
+            android:paddingHorizontal="@dimen/app_horizontal_margin" />
 
         <TextView
             android:id="@+id/filter_empty_text_view"

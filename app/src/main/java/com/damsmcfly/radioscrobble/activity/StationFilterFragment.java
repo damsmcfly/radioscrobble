@@ -147,26 +147,6 @@ public class StationFilterFragment extends MainActivityFragment {
     showButton.setOnClickListener(v -> showResults(true));
     recyclerView = view.findViewById(R.id.filter_recycler_view);
     recyclerView.setLayoutManager(new LinearLayoutManager(view.getContext()));
-    // Separator between stations only, not around letter headings
-    final Drawable separator = ContextCompat.getDrawable(view.getContext(), R.drawable.list_separator);
-    if (separator != null) {
-      recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
-        @Override
-        public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-          for (int i = 0; i < parent.getChildCount(); i++) {
-            final View child = parent.getChildAt(i);
-            final int position = parent.getChildAdapterPosition(child);
-            if ((position >= 0) && (position + 1 < items.size()) &&
-              (items.get(position) instanceof Radio) && (items.get(position + 1) instanceof Radio)) {
-              final int top = child.getBottom();
-              separator.setBounds(parent.getPaddingLeft(), top, parent.getWidth() - parent.getPaddingRight(),
-                top + separator.getIntrinsicHeight());
-              separator.draw(canvas);
-            }
-          }
-        }
-      });
-    }
     adapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
       @NonNull
       @Override
@@ -359,8 +339,10 @@ public class StationFilterFragment extends MainActivityFragment {
     sectionIndexView.setSections(sections);
     sectionIndexView.setListener(section -> scrollToListPosition(recyclerView, items.indexOf(section)));
     sectionIndexView.setVisibility(isShown ? View.VISIBLE : View.GONE);
-    recyclerView.setPaddingRelative(recyclerView.getPaddingStart(), recyclerView.getPaddingTop(),
-      getResources().getDimensionPixelSize(isShown ? R.dimen.section_index_width : R.dimen.app_margin), recyclerView.getPaddingBottom());
+    // Same margins as the station list
+    final int margin = getResources().getDimensionPixelSize(R.dimen.app_horizontal_margin);
+    recyclerView.setPaddingRelative(margin, recyclerView.getPaddingTop(),
+      margin + (isShown ? getResources().getDimensionPixelSize(R.dimen.section_index_width) : 0), recyclerView.getPaddingBottom());
   }
 
   private class RowHolder extends RecyclerView.ViewHolder {
