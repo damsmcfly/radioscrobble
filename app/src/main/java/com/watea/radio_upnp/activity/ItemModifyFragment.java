@@ -34,6 +34,7 @@ import androidx.annotation.Nullable;
 import com.watea.radio_upnp.R;
 import com.watea.radio_upnp.model.Radio;
 import com.watea.radio_upnp.model.Radios;
+import com.watea.radio_upnp.model.StationCatalog;
 
 import java.net.URL;
 
@@ -102,6 +103,11 @@ public class ItemModifyFragment extends ItemFragment {
         radio.setWebPageURL(webPageWatcher.url);
         assert getIcon() != null;
         radio.setIcon(getIcon());
+        // Custom station files follow the changes (database stations are never modified)
+        final String catalogId = radio.getCatalogId();
+        if ((catalogId != null) && catalogId.startsWith(StationCatalog.CUSTOM_PREFIX)) {
+          StationCatalog.get(requireContext()).saveCustom(requireContext(), radio);
+        }
         if (!Radios.getInstance().modify(radio)) {
           tell(R.string.radio_database_update_failed);
         }

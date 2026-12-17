@@ -56,6 +56,8 @@ import java.util.stream.Collectors;
 
 // All public methods must be called from UI thread, if not otherwise specified
 public class Radios extends ArrayList<Radio> {
+  @Nullable
+  private static Context appContext = null;
   public static final String MIME_JSON = "application/json";
   public static final String MIME_CSV = "text/csv";
   private static final String LOG_TAG = Radios.class.getSimpleName();
@@ -105,17 +107,14 @@ public class Radios extends ArrayList<Radio> {
       final SharedPreferences sharedPreferences = getAppPreferences(context);
       // Startup page: all radios or favorites only (Settings)
       isPreferred = sharedPreferences.getBoolean(context.getString(R.string.key_start_favorites), false);
+      appContext = context.getApplicationContext();
       if (sharedPreferences.getBoolean(context.getString(R.string.key_first_start), true)) {
-        if (radios.addAll(DefaultRadios.get(context))) {
-          // Robustness: store immediately to avoid bad user experience in case of app crash
-          sharedPreferences
-            .edit()
-            .putBoolean(context.getString(R.string.key_first_start), false)
-            .apply();
-          onInit();
-        } else {
-          Log.e(LOG_TAG, "Internal failure; unable to init radios");
-        }
+        // First start: the station database fills the list (see onInit)
+        sharedPreferences
+          .edit()
+          .putBoolean(context.getString(R.string.key_first_start), false)
+          .apply();
+        onInit();
       } else {
         if (loadingAlertDialog != null) {
           loadingAlertDialog.show();
@@ -185,6 +184,10 @@ public class Radios extends ArrayList<Radio> {
   private static void onInit() {
     isInit = true;
     getInstance().tellListeners(true, false, Listener::onInitEnd);
+    // Stations of the database not in the list yet are added
+    if (appContext != null) {
+      StationCatalog.sync(appContext);
+    }
   }
 
   private static void onInitFailed(@Nullable AlertDialog loadingAlertDialog) {
@@ -226,6 +229,9 @@ public class Radios extends ArrayList<Radio> {
   @Override
   public void add(int index, Radio radio) {
     super.add(index, radio);
+    if (appContext != null) {
+      StationCatalog.get(appContext).onAdded(appContext, radio);
+    }
     tellListeners(true, true, listener -> listener.onAdd(radio));
   }
 
@@ -233,6 +239,7 @@ public class Radios extends ArrayList<Radio> {
   @NonNull
   public Radio remove(int index) {
     final Radio result = super.remove(index);
+    onRemovedFromList(result);
     tellListeners(true, true, listener -> listener.onRemove(index));
     return result;
   }
@@ -242,12 +249,23 @@ public class Radios extends ArrayList<Radio> {
   public boolean remove(@Nullable Object o) {
     assert o != null;
     final int index = indexOf(o);
-    return tellListeners(super.remove(o), true, listener -> listener.onRemove(index));
+    final boolean isRemoved = super.remove(o);
+    if (isRemoved) {
+      onRemovedFromList((Radio) o);
+    }
+    return tellListeners(isRemoved, true, listener -> listener.onRemove(index));
   }
 
   @Override
   public boolean addAll(@NonNull Collection<? extends Radio> c) {
     return tellListeners(super.addAll(c), true, listener -> listener.onAddAll(c));
+  }
+
+  // Database station removed by the user: not added back; custom station files deleted
+  private void onRemovedFromList(@NonNull Radio radio) {
+    if (appContext != null) {
+      StationCatalog.get(appContext).onRemoved(appContext, radio);
+    }
   }
 
   public boolean modify(@NonNull Radio radio) {

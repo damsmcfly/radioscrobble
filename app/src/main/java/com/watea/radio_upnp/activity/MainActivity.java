@@ -82,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
     new HashMap<>() {
       {
         put(MainFragment.class, R.id.action_home);
-        put(SearchFragment.class, R.id.action_search);
+        put(StationFilterFragment.class, R.id.action_search);
         put(ItemAddFragment.class, R.id.action_add_item);
         put(ModifyFragment.class, R.id.action_modify);
         put(DonationFragment.class, R.id.action_donate);
@@ -94,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
       {
         put(R.id.nav_radios, MainFragment.class);
         put(R.id.nav_history, HistoryFragment.class);
-        put(R.id.nav_search, SearchFragment.class);
+        put(R.id.nav_search, StationFilterFragment.class);
       }
     };
   private DrawerLayout drawerLayout;
@@ -736,7 +736,7 @@ public class MainActivity extends AppCompatActivity {
       selectedId = R.id.nav_radios;
     } else if (mainActivityFragment instanceof HistoryFragment) {
       selectedId = R.id.nav_history;
-    } else if ((mainActivityFragment instanceof SearchRootFragment) || (mainActivityFragment instanceof ItemAddFragment)) {
+    } else if ((mainActivityFragment instanceof StationFilterFragment) || (mainActivityFragment instanceof ItemAddFragment)) {
       selectedId = R.id.nav_search;
     } else if ((mainActivityFragment instanceof PageFragment) && (((PageFragment) mainActivityFragment).getPage() != null)) {
       //noinspection DataFlowIssue

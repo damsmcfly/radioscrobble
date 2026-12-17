@@ -31,6 +31,7 @@ import androidx.annotation.NonNull;
 import com.watea.radio_upnp.R;
 import com.watea.radio_upnp.model.Radio;
 import com.watea.radio_upnp.model.Radios;
+import com.watea.radio_upnp.model.StationCatalog;
 
 public class ItemAddFragment extends ItemFragment {
   @Override
@@ -42,9 +43,13 @@ public class ItemAddFragment extends ItemFragment {
   boolean onMenuItemSelected(@NonNull MenuItem item) {
     if (!super.onMenuItemSelected(item)) {
       final Bitmap icon = getIcon();
-      if ((urlWatcher.url == null) ||
-        (icon == null) ||
-        !Radios.getInstance().add(new Radio(getRadioName(), icon, urlWatcher.url, webPageWatcher.url))) {
+      final Radio radio = ((urlWatcher.url == null) || (icon == null)) ? null :
+        new Radio(getRadioName(), icon, urlWatcher.url, webPageWatcher.url);
+      if (radio != null) {
+        // Custom station, stored in the station database format
+        radio.setCatalogId(StationCatalog.get(requireContext()).saveCustom(requireContext(), radio));
+      }
+      if ((radio == null) || !Radios.getInstance().add(radio)) {
         tell(R.string.radio_database_update_failed);
       }
       getMainActivity().showRadios();

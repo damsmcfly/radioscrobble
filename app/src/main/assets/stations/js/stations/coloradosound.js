@@ -1,0 +1,15 @@
+const stationData = {
+  coloradosound: {
+
+    artist: "0.TPE1",
+    song: "0.TIT2",
+    album: "0.TALB",
+    location: "Greeley, CO 🇺🇸",
+    webUrl: "https://coloradosound.org",
+    streamUrl: "https://ais-sa1.streamon.fm/7891_96k.aac",
+    apiUrl: "https://yp.cdnstream1.com/metadata/7891_96k/current.json",
+    timestamp: "0.played_on",
+    timezone: "America/Denver",
+    filter: ["The Colorado Sound"],
+  },
+}

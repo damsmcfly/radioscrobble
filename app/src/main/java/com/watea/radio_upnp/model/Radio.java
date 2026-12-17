@@ -66,6 +66,7 @@ public class Radio {
   private static final String MIME = "mime";
   private static final String QUALITY = "quality";
   private static final String IS_PREFERRED = "is_preferred";
+  private static final String CATALOG_ID = "catalog_id";
   private static final int DEFAULT = -1;
   private static int lastId = DEFAULT;
 
@@ -102,6 +103,9 @@ public class Radio {
   @Nullable
   private volatile ConnectionSet connectionSet;
   private boolean isPreferred;
+  // Station catalogue entry this radio comes from (built-in or custom), if any
+  @Nullable
+  private String catalogId = null;
 
   public Radio(
     @NonNull String name,
@@ -122,6 +126,16 @@ public class Radio {
       jSONObject.getString(MIME),
       jSONObject.getInt(QUALITY),
       jSONObject.getBoolean(IS_PREFERRED));
+    catalogId = jSONObject.isNull(CATALOG_ID) ? null : jSONObject.optString(CATALOG_ID, null);
+  }
+
+  @Nullable
+  public String getCatalogId() {
+    return catalogId;
+  }
+
+  public void setCatalogId(@Nullable String catalogId) {
+    this.catalogId = catalogId;
   }
 
   // icon and base64Icon are mutually exclusive, one at least not null
@@ -361,7 +375,8 @@ public class Radio {
       .put(WEB_PAGE_URL, (webPageUrl == null) ? "" : webPageUrl.toString())
       .put(MIME, mime)
       .put(QUALITY, quality)
-      .put(IS_PREFERRED, isPreferred);
+      .put(IS_PREFERRED, isPreferred)
+      .put(CATALOG_ID, (catalogId == null) ? JSONObject.NULL : catalogId);
   }
 
   void setIsPreferred(boolean isPreferred) {

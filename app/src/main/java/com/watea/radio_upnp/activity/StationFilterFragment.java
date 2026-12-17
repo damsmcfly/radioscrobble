@@ -1,0 +1,289 @@
+/*
+ * Copyright (c) 2018-2026. Stephane Treuchot
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights to
+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+ * of the Software, and to permit persons to whom the Software is furnished to
+ * do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ * OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+
+package com.watea.radio_upnp.activity;
+
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.Spinner;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.watea.radio_upnp.R;
+import com.watea.radio_upnp.model.Radio;
+import com.watea.radio_upnp.model.Radios;
+import com.watea.radio_upnp.model.StationCatalog;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+// Search page: filter the stations by country, format and genre
+public class StationFilterFragment extends MainActivityFragment {
+  private final List<Radio> results = new ArrayList<>();
+  // Filter tag per spinner position (null: any)
+  private final List<String> countryTags = new ArrayList<>();
+  private final List<String> formatTags = new ArrayList<>();
+  private final List<String> genreTags = new ArrayList<>();
+  private View formView;
+  private View resultsView;
+  private TextView emptyTextView;
+  private Spinner countrySpinner;
+  private Spinner formatSpinner;
+  private Spinner genreSpinner;
+  private Button showButton;
+  @Nullable
+  private RecyclerView.Adapter<RowHolder> adapter;
+  private boolean isShowingResults = false;
+
+  @Override
+  int getLayout() {
+    return R.layout.content_station_filter;
+  }
+
+  @NonNull
+  @Override
+  View.OnClickListener getFloatingActionButtonOnClickListener() {
+    return v -> {
+    };
+  }
+
+  @Override
+  int getFloatingActionButtonResource() {
+    return DEFAULT_RESOURCE;
+  }
+
+  @Override
+  int getTitle() {
+    return isShowingResults ? R.string.title_search_results : R.string.title_search;
+  }
+
+  @Override
+  void onCreateView(@NonNull View view, @Nullable ViewGroup container) {
+    formView = view.findViewById(R.id.filter_form);
+    resultsView = view.findViewById(R.id.filter_results);
+    emptyTextView = view.findViewById(R.id.filter_empty_text_view);
+    countrySpinner = view.findViewById(R.id.country_spinner);
+    formatSpinner = view.findViewById(R.id.format_spinner);
+    genreSpinner = view.findViewById(R.id.genre_spinner);
+    showButton = view.findViewById(R.id.show_stations_button);
+    final StationCatalog catalog = StationCatalog.get(requireContext());
+    fill(countrySpinner, countryTags, R.string.country, catalog.getCountries());
+    fill(formatSpinner, formatTags, R.string.any_format, catalog.getFormats());
+    fill(genreSpinner, genreTags, R.string.radio_tag, catalog.getGenres());
+    showButton.setOnClickListener(v -> showResults(true));
+    final RecyclerView recyclerView = view.findViewById(R.id.filter_recycler_view);
+    recyclerView.setLayoutManager(new LinearLayoutManager(view.getContext()));
+    final DividerItemDecoration divider = new DividerItemDecoration(view.getContext(), DividerItemDecoration.VERTICAL);
+    final Drawable separator = ContextCompat.getDrawable(view.getContext(), R.drawable.list_separator);
+    if (separator != null) {
+      divider.setDrawable(separator);
+    }
+    recyclerView.addItemDecoration(divider);
+    adapter = new RecyclerView.Adapter<RowHolder>() {
+      @NonNull
+      @Override
+      public RowHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        return new RowHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.row_station, parent, false));
+      }
+
+      @Override
+      public void onBindViewHolder(@NonNull RowHolder holder, int position) {
+        holder.bind(results.get(position));
+      }
+
+      @Override
+      public int getItemCount() {
+        return results.size();
+      }
+    };
+    recyclerView.setAdapter(adapter);
+    updateCount();
+  }
+
+  @Override
+  void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+    menuInflater.inflate(R.menu.menu_search, menu);
+    // Form: add a radio by its stream URL
+    menu.findItem(R.id.action_add_url).setVisible(!isShowingResults);
+  }
+
+  @Override
+  boolean onMenuItemSelected(@NonNull MenuItem item) {
+    if (item.getItemId() == R.id.action_add_url) {
+      getMainActivity().setFragment(ItemAddFragment.class);
+      return true;
+    }
+    return false;
+  }
+
+  // Back on the results page returns to the filters
+  @Override
+  boolean onBack() {
+    if (isShowingResults) {
+      showResults(false);
+      return true;
+    }
+    return false;
+  }
+
+  // "Any …" first, then the values; the count of matching stations follows the choices
+  private void fill(@NonNull Spinner spinner, @NonNull List<String> tags, int anyLabel, @NonNull Map<String, String> values) {
+    final List<String> labels = new ArrayList<>();
+    tags.clear();
+    labels.add(getString(anyLabel));
+    tags.add(null);
+    for (final Map.Entry<String, String> value : values.entrySet()) {
+      labels.add(value.getKey());
+      tags.add(value.getValue());
+    }
+    spinner.setAdapter(new ArrayAdapter<>(requireContext(), R.layout.view_spinner_item, labels));
+    spinner.setSelection(0, false);
+    spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+      @Override
+      public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        updateCount();
+      }
+
+      @Override
+      public void onNothingSelected(AdapterView<?> parent) {
+      }
+    });
+  }
+
+  @Nullable
+  private static String selected(@NonNull Spinner spinner, @NonNull List<String> tags) {
+    final int position = spinner.getSelectedItemPosition();
+    return ((position < 0) || (position >= tags.size())) ? null : tags.get(position);
+  }
+
+  // Stations of the list matching the filters (stations without database entry only when nothing is filtered)
+  @NonNull
+  private List<Radio> match() {
+    final String country = selected(countrySpinner, countryTags);
+    final String format = selected(formatSpinner, formatTags);
+    final String genre = selected(genreSpinner, genreTags);
+    final boolean isAny = (country == null) && (format == null) && (genre == null);
+    final StationCatalog catalog = StationCatalog.get(requireContext());
+    final List<Radio> matching = new ArrayList<>();
+    for (final Radio radio : Radios.getInstance()) {
+      final StationCatalog.Entry entry = catalog.getEntry(radio.getCatalogId());
+      if ((entry == null) ? isAny : entry.matches(country, format, genre)) {
+        matching.add(radio);
+      }
+    }
+    return matching;
+  }
+
+  private void updateCount() {
+    if (showButton != null) {
+      final int count = match().size();
+      showButton.setText(getResources().getQuantityString(R.plurals.show_stations, count, count));
+      showButton.setEnabled(count > 0);
+      showButton.setAlpha((count > 0) ? 1f : 0.5f);
+    }
+  }
+
+  private void showResults(boolean isResults) {
+    isShowingResults = isResults;
+    if (isResults) {
+      results.clear();
+      results.addAll(match());
+      if (adapter != null) {
+        adapter.notifyDataSetChanged();
+      }
+      emptyTextView.setVisibility(results.isEmpty() ? View.VISIBLE : View.GONE);
+    } else {
+      updateCount();
+    }
+    formView.setVisibility(isResults ? View.GONE : View.VISIBLE);
+    resultsView.setVisibility(isResults ? View.VISIBLE : View.GONE);
+    getMainActivity().setToolbarTitle(getTitle());
+    if (getActivity() != null) {
+      getActivity().invalidateOptionsMenu();
+    }
+  }
+
+  private class RowHolder extends RecyclerView.ViewHolder {
+    @NonNull
+    private final ImageView iconImageView;
+    @NonNull
+    private final TextView nameTextView;
+    @NonNull
+    private final TextView locationTextView;
+    @NonNull
+    private final TextView tagsTextView;
+    @Nullable
+    private Radio radio;
+
+    RowHolder(@NonNull View itemView) {
+      super(itemView);
+      iconImageView = itemView.findViewById(R.id.row_station_icon);
+      nameTextView = itemView.findViewById(R.id.row_station_name);
+      locationTextView = itemView.findViewById(R.id.row_station_location);
+      tagsTextView = itemView.findViewById(R.id.row_station_tags);
+      final GradientDrawable rounded = new GradientDrawable();
+      rounded.setCornerRadius(5 * itemView.getResources().getDisplayMetrics().density);
+      iconImageView.setBackground(rounded);
+      iconImageView.setClipToOutline(true);
+      // Tap: play the station and show the card
+      itemView.setOnClickListener(v -> {
+        if (radio != null) {
+          getMainActivity().getPlayerController().startReading(radio);
+          getMainActivity().getPlayerController().getNowPlayingCard().showFor(radio);
+        }
+      });
+    }
+
+    void bind(@NonNull Radio radio) {
+      this.radio = radio;
+      final StationCatalog.Entry entry = StationCatalog.get(itemView.getContext()).getEntry(radio.getCatalogId());
+      iconImageView.setImageBitmap(radio.getIcon());
+      nameTextView.setText(radio.getName());
+      setText(locationTextView, (entry == null) ? null : entry.location);
+      setText(tagsTextView, (entry == null) ? null : entry.getTagsLabel());
+    }
+
+    private void setText(@NonNull TextView textView, @Nullable String text) {
+      textView.setText(text);
+      textView.setVisibility(((text == null) || text.isEmpty()) ? View.GONE : View.VISIBLE);
+    }
+  }
+}

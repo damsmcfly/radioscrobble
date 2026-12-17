@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search page: filters, then the matching stations -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/filter_form"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            style="@style/SettingsSection"
+            android:layout_marginTop="8dp"
+            android:text="@string/search_country" />
+
+        <Spinner
+            android:id="@+id/country_spinner"
+            style="@style/FormDropdown" />
+
+        <!-- Format and genre on one line -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SettingsSection"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/search_format" />
+
+                <Spinner
+                    android:id="@+id/format_spinner"
+                    style="@style/FormDropdown" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SettingsSection"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/search_tag" />
+
+                <Spinner
+                    android:id="@+id/genre_spinner"
+                    style="@style/FormDropdown" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/show_stations_button"
+            style="@style/FormButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="20dp" />
+    </LinearLayout>
+
+    <!-- Results page -->
+    <FrameLayout
+        android:id="@+id/filter_results"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/filter_recycler_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:paddingHorizontal="@dimen/app_margin" />
+
+        <TextView
+            android:id="@+id/filter_empty_text_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="32dp"
+            android:text="@string/no_radio_found"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</FrameLayout>

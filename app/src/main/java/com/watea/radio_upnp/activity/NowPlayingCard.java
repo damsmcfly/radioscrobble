@@ -44,6 +44,7 @@ import androidx.annotation.Nullable;
 import com.watea.radio_upnp.R;
 import com.watea.radio_upnp.model.Radio;
 import com.watea.radio_upnp.model.Radios;
+import com.watea.radio_upnp.model.StationCatalog;
 import com.watea.radio_upnp.service.ListenHistory;
 import com.watea.radio_upnp.service.Scrobbler;
 import com.watea.radio_upnp.service.TrackInfo;
@@ -190,7 +191,8 @@ class NowPlayingCard {
       setVisible();
     }
     final Bitmap icon = HistoryFragment.getRadioIcon(mainActivity, listen.radioId);
-    setStation(icon, listen.radioName);
+    final Radio listenRadio = (listen.radioId == null) ? null : Radios.getInstance().getRadioFromId(listen.radioId);
+    setStation(icon, stationLabel((listenRadio == null) ? null : listenRadio.getCatalogId(), listen.radioName));
     setLine(titleTextView, listen.title);
     setLine(artistTextView, listen.artist);
     setLine(timeTextView, mainActivity.getString(R.string.listened_at, HistoryFragment.formatTime(mainActivity, listen.time)));
@@ -216,6 +218,15 @@ class NowPlayingCard {
         }
       });
     });
+  }
+
+  @Nullable
+  private String stationLabel(@Nullable String catalogId, @Nullable String name) {
+    final StationCatalog.Entry entry = StationCatalog.get(mainActivity).getEntry(catalogId);
+    if ((entry == null) || (entry.location == null)) {
+      return name;
+    }
+    return (name == null) ? entry.location : name + "  ·  " + entry.location;
   }
 
   private void setStation(@NonNull Bitmap icon, @Nullable String name) {
@@ -255,8 +266,8 @@ class NowPlayingCard {
     setLine(scrobbledTextView, null);
     final int id = ++requestId;
     final Bitmap icon = radio.getIcon();
-    // Real radio logo before the station name
-    setStation(icon, radio.getName());
+    // Real radio logo before the station name (and its location, if known)
+    setStation(icon, stationLabel(radio.getCatalogId(), radio.getName()));
     final String[] parts = Scrobbler.split(information);
     final String artist = (parts == null) ? null : parts[0];
     final String title = (parts == null) ? (information.isEmpty() ? null : information) : parts[1];
