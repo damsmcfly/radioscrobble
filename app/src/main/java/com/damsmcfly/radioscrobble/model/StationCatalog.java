@@ -127,7 +127,6 @@ public final class StationCatalog {
   // Radios not yet in the list are added (built-in removed by the user excepted). Background work.
   private static final List<Runnable> SYNC_LISTENERS = new ArrayList<>();
   private static volatile boolean isSyncing = false;
-  private static final int SYNC_BATCH = 24;
   // Format filter value for the user's own stations
   public static final String CUSTOM_FORMAT = "custom";
 
@@ -158,8 +157,8 @@ public final class StationCatalog {
         }
       }
       final Set<String> removed = getPreferences(appContext).getStringSet(KEY_REMOVED, Collections.emptySet());
-      // Logos are decoded, resized and re-encoded: done on all cores,
-      // and stations are added by batches so the list fills in quickly
+      // Logos are decoded, resized and re-encoded: done on all cores.
+      // All stations are added at once, so the list appears complete.
       final Handler handler = new Handler(Looper.getMainLooper());
       final ExecutorService executor = Executors.newFixedThreadPool(Math.max(2, Runtime.getRuntime().availableProcessors()));
       final List<Future<Radio>> futures = new ArrayList<>();
@@ -168,7 +167,7 @@ public final class StationCatalog {
           futures.add(executor.submit(() -> catalog.toRadio(appContext, entry)));
         }
       }
-      List<Radio> batch = new ArrayList<>();
+      final List<Radio> batch = new ArrayList<>();
       for (final Future<Radio> future : futures) {
         try {
           final Radio radio = future.get();
@@ -177,11 +176,6 @@ public final class StationCatalog {
           }
         } catch (Exception exception) {
           Log.w(LOG_TAG, "sync: station not converted", exception);
-        }
-        if (batch.size() >= SYNC_BATCH) {
-          final List<Radio> toAdd = batch;
-          handler.post(() -> radios.addAll(toAdd));
-          batch = new ArrayList<>();
         }
       }
       executor.shutdown();

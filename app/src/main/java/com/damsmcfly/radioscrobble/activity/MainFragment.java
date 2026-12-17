@@ -318,7 +318,11 @@ public class MainFragment extends MainActivityFragment {
     }
     final List<String> sections = radiosMainAdapter.getSections();
     sectionIndexView.setSections(sections);
-    sectionIndexView.setVisibility((Radios.isPreferred() || sections.isEmpty()) ? View.GONE : View.VISIBLE);
+    // List changes also reach this screen while another one is shown (e.g. favourite set from Search):
+    // only the screen in front shows the index
+    if (isResumed()) {
+      sectionIndexView.setVisibility((Radios.isPreferred() || sections.isEmpty()) ? View.GONE : View.VISIBLE);
+    }
   }
 
   // The page scrolls as a whole: bring the letter heading to the top
