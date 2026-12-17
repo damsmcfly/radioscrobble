@@ -103,6 +103,8 @@ public class Radios extends ArrayList<Radio> {
     if (radios == null) {
       radios = new Radios(context);
       final SharedPreferences sharedPreferences = getAppPreferences(context);
+      // Startup page: all radios or favorites only (Settings)
+      isPreferred = sharedPreferences.getBoolean(context.getString(R.string.key_start_favorites), false);
       if (sharedPreferences.getBoolean(context.getString(R.string.key_first_start), true)) {
         if (radios.addAll(DefaultRadios.get(context))) {
           // Robustness: store immediately to avoid bad user experience in case of app crash

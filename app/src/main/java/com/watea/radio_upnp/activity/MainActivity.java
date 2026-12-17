@@ -169,7 +169,8 @@ public class MainActivity extends AppCompatActivity {
     settingsController = new SettingsController(this);
     final int themeResId = settingsController.getThemeResId();
     setTheme(themeResId);
-    getTheme().applyStyle(settingsController.getAccentOverlayResId(), true);
+    // Accent colour choice disabled: the brand red is the only accent
+    // getTheme().applyStyle(settingsController.getAccentOverlayResId(), true);
     // System bars are drawn over windowBackground: icons follow the app theme, not the system one
     final SystemBarStyle systemBarStyle = (themeResId == R.style.AppTheme_Light) ?
       SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK) :
@@ -184,7 +185,14 @@ public class MainActivity extends AppCompatActivity {
     final View mainColumn = findViewById(R.id.main_column);
     final View bottomNavigation = findViewById(R.id.bottom_navigation);
     ViewCompat.setOnApplyWindowInsetsListener(drawerLayout, (view, windowInsets) -> {
-      mainColumn.setPadding(0, windowInsets.getInsets(WindowInsetsCompat.Type.statusBars()).top, 0, 0);
+      final int statusBarHeight = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+      mainColumn.setPadding(0, statusBarHeight, 0, 0);
+      // Side menu header starts below the status bar
+      final View navigationHeader = ((NavigationView) findViewById(R.id.navigation_view)).getHeaderView(0);
+      if (navigationHeader != null) {
+        navigationHeader.setPadding(navigationHeader.getPaddingLeft(), statusBarHeight,
+          navigationHeader.getPaddingRight(), navigationHeader.getPaddingBottom());
+      }
       bottomNavigation.setPadding(0, 0, 0, windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom);
       return windowInsets;
     });
@@ -398,6 +406,10 @@ public class MainActivity extends AppCompatActivity {
     }
     showFragment(fragment);
     return fragment;
+  }
+
+  boolean isNowPlayingCardShowing() {
+    return (playerController != null) && playerController.getNowPlayingCard().isShowing();
   }
 
   private void hideNowPlayingCard() {

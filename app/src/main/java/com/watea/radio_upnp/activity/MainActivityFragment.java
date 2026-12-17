@@ -78,7 +78,10 @@ public abstract class MainActivityFragment extends Fragment {
       new MenuProvider() {
         @Override
         public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-          MainActivityFragment.this.onCreateMenu(menu, menuInflater);
+          // The now-playing card covers the page: its buttons don't apply
+          if (!getMainActivity().isNowPlayingCardShowing()) {
+            MainActivityFragment.this.onCreateMenu(menu, menuInflater);
+          }
         }
 
         @Override

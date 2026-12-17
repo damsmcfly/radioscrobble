@@ -32,18 +32,20 @@
             android:text="@string/light_radio_button" />
     </RadioGroup>
 
-    <!-- Accent color -->
+    <!-- Accent colour choice disabled (brand red only):
+    
     <TextView
         style="@style/SettingsSection"
         android:text="@string/accent_color" />
 
-    <!-- Swatches are added in code (SettingsController) -->
+    
     <LinearLayout
         android:id="@+id/accent_color_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:orientation="vertical" />
+    -->
 
     <!-- Layout -->
     <TextView
@@ -63,6 +65,26 @@
             android:id="@+id/row_radio_button"
             style="@style/SegmentButton"
             android:text="@string/row_radio_button" />
+    </RadioGroup>
+
+    <!-- Startup page -->
+    <TextView
+        style="@style/SettingsSection"
+        android:text="@string/start_page" />
+
+    <RadioGroup
+        android:id="@+id/start_page_radio_group"
+        style="@style/SegmentGroup">
+
+        <RadioButton
+            android:id="@+id/start_radios_radio_button"
+            style="@style/SegmentButton"
+            android:text="@string/start_page_radios" />
+
+        <RadioButton
+            android:id="@+id/start_favorites_radio_button"
+            style="@style/SegmentButton"
+            android:text="@string/start_page_favorites" />
     </RadioGroup>
 
     <!-- UPnP stream mode -->

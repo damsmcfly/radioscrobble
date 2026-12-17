@@ -45,4 +45,5 @@
     <string name="key_listenbrainz_url" translatable="false">key_listenbrainz_url</string>
     <string name="key_lastfm_status" translatable="false">key_lastfm_status</string>
     <string name="key_listenbrainz_status" translatable="false">key_listenbrainz_status</string>
+    <string name="key_start_favorites" translatable="false">key_start_favorites</string>
 </resources>

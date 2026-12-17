@@ -130,42 +130,48 @@ class SettingsController {
           .ifPresent(mainFragment -> ((MainFragment) mainFragment).setLayoutManager());
       }
     });
-    // Accent color: rows of round swatches
-    final LinearLayout accentContainer = view.findViewById(R.id.accent_color_container);
-    final int[] colors = mainActivity.getResources().getIntArray(R.array.accent_colors);
-    final int selected = sharedPreferences.getInt(mainActivity.getString(R.string.key_accent_color), DEFAULT_ACCENT_INDEX);
-    final float density = mainActivity.getResources().getDisplayMetrics().density;
-    final int size = Math.round(36 * density);
-    final int margin = Math.round(5 * density);
-    LinearLayout row = null;
-    for (int i = 0; i < colors.length; i++) {
-      if ((i % 7) == 0) {
-        row = new LinearLayout(mainActivity);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        accentContainer.addView(row);
-      }
-      final GradientDrawable swatch = new GradientDrawable();
-      swatch.setShape(GradientDrawable.RECTANGLE);
-      swatch.setCornerRadius(5 * density);
-      swatch.setColor(colors[i]);
-      if (i == selected) {
-        swatch.setStroke(Math.round(3 * density), Color.WHITE);
-      }
-      final View swatchView = new View(mainActivity);
-      swatchView.setBackground(swatch);
-      final LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(size, size);
-      layoutParams.setMargins(margin, margin, margin, margin);
-      final int index = i;
-      swatchView.setOnClickListener(v -> {
-        if (index != sharedPreferences.getInt(mainActivity.getString(R.string.key_accent_color), DEFAULT_ACCENT_INDEX)) {
-          sharedPreferences.edit().putInt(mainActivity.getString(R.string.key_accent_color), index).apply();
-          assert page != null;
-          page.dismiss();
-          mainActivity.recreate();
-        }
-      });
-      row.addView(swatchView, layoutParams);
-    }
+    // Startup page
+    final boolean isStartFavorites = sharedPreferences.getBoolean(mainActivity.getString(R.string.key_start_favorites), false);
+    ((RadioButton) view.findViewById(isStartFavorites ? R.id.start_favorites_radio_button : R.id.start_radios_radio_button)).setChecked(true);
+    ((RadioGroup) view.findViewById(R.id.start_page_radio_group)).setOnCheckedChangeListener((group, checkedId) ->
+      sharedPreferences.edit().putBoolean(mainActivity.getString(R.string.key_start_favorites), checkedId == R.id.start_favorites_radio_button).apply());
+    // Accent colour choice disabled: the brand red is the only accent
+    // // Accent color: rows of round swatches
+    // final LinearLayout accentContainer = view.findViewById(R.id.accent_color_container);
+    // final int[] colors = mainActivity.getResources().getIntArray(R.array.accent_colors);
+    // final int selected = sharedPreferences.getInt(mainActivity.getString(R.string.key_accent_color), DEFAULT_ACCENT_INDEX);
+    // final float density = mainActivity.getResources().getDisplayMetrics().density;
+    // final int size = Math.round(36 * density);
+    // final int margin = Math.round(5 * density);
+    // LinearLayout row = null;
+    // for (int i = 0; i < colors.length; i++) {
+    //   if ((i % 7) == 0) {
+    //     row = new LinearLayout(mainActivity);
+    //     row.setOrientation(LinearLayout.HORIZONTAL);
+    //     accentContainer.addView(row);
+    //   }
+    //   final GradientDrawable swatch = new GradientDrawable();
+    //   swatch.setShape(GradientDrawable.RECTANGLE);
+    //   swatch.setCornerRadius(5 * density);
+    //   swatch.setColor(colors[i]);
+    //   if (i == selected) {
+    //     swatch.setStroke(Math.round(3 * density), Color.WHITE);
+    //   }
+    //   final View swatchView = new View(mainActivity);
+    //   swatchView.setBackground(swatch);
+    //   final LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(size, size);
+    //   layoutParams.setMargins(margin, margin, margin, margin);
+    //   final int index = i;
+    //   swatchView.setOnClickListener(v -> {
+    //     if (index != sharedPreferences.getInt(mainActivity.getString(R.string.key_accent_color), DEFAULT_ACCENT_INDEX)) {
+    //       sharedPreferences.edit().putInt(mainActivity.getString(R.string.key_accent_color), index).apply();
+    //       assert page != null;
+    //       page.dismiss();
+    //       mainActivity.recreate();
+    //     }
+    //   });
+    //   row.addView(swatchView, layoutParams);
+    // }
     // PCM
     final boolean isPcm = sharedPreferences.getBoolean(mainActivity.getString(R.string.key_pcm_mode), RadioService.KEY_PCM_MODE_DEFAULT);
     ((RadioButton) view.findViewById(isPcm ? R.id.pcm_radio_button : R.id.passthrough_radio_button)).setChecked(true);

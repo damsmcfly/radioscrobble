@@ -17,4 +17,7 @@
     <color name="light_bar">#ECECEC</color>
     <color name="light_bar_button">#DCDCDC</color>
     <color name="light_text">#212121</color>
+    <!-- Official brand colours -->
+    <color name="brand_red">#D0232B</color>
+    <color name="brand_white">#FFFFFF</color>
 </resources>

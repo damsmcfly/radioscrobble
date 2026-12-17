@@ -162,15 +162,24 @@ class NowPlayingCard {
     if ((radio == null) || isShowing()) {
       return;
     }
-    cardView.setVisibility(View.VISIBLE);
-    cardView.setAlpha(0f);
-    cardView.animate().alpha(1f).setDuration(150).start();
+    setVisible();
     refresh();
   }
 
   void hide() {
+    final boolean wasShowing = isShowing();
     cardView.setVisibility(View.GONE);
     shownListen = null;
+    if (wasShowing) {
+      mainActivity.invalidateOptionsMenu();
+    }
+  }
+
+  private void setVisible() {
+    cardView.setVisibility(View.VISIBLE);
+    cardView.setAlpha(0f);
+    cardView.animate().alpha(1f).setDuration(150).start();
+    mainActivity.invalidateOptionsMenu();
   }
 
   // A listen from the history: artwork, track, album, stats, station, time, scrobbles
@@ -178,9 +187,7 @@ class NowPlayingCard {
     shownListen = listen;
     final int id = ++requestId;
     if (!isShowing()) {
-      cardView.setVisibility(View.VISIBLE);
-      cardView.setAlpha(0f);
-      cardView.animate().alpha(1f).setDuration(150).start();
+      setVisible();
     }
     final Bitmap icon = HistoryFragment.getRadioIcon(mainActivity, listen.radioId);
     setStation(icon, listen.radioName);
