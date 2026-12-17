@@ -54,6 +54,8 @@ public class SectionIndexView extends View {
   private final int selectedColor;
   private final float maxLetterHeight;
   private final float radius;
+  // Letters column, on the inner side of the strip
+  private final float lettersWidth;
   @NonNull
   private List<String> sections = new ArrayList<>();
   @Nullable
@@ -65,6 +67,7 @@ public class SectionIndexView extends View {
     final float density = getResources().getDisplayMetrics().density;
     maxLetterHeight = MAX_LETTER_HEIGHT_DP * density;
     radius = 5 * density;
+    lettersWidth = getResources().getDimension(R.dimen.section_index_letters_width);
     textColor = UiUtils.getThemeAttributeColor(context, android.R.attr.textColorSecondary);
     selectedColor = UiUtils.getThemeAttributeColor(context, R.attr.appAccent);
     textPaint.setTextAlign(Paint.Align.CENTER);
@@ -104,9 +107,9 @@ public class SectionIndexView extends View {
     }
     final float step = getStep();
     final float top = getLettersTop();
-    final float x = getWidth() / 2f;
+    final float x = lettersWidth / 2f;
     if (selected >= 0) {
-      backgroundRect.set(0, top - step / 4, getWidth(), top + step * sections.size() + step / 4);
+      backgroundRect.set(0, top - step / 4, lettersWidth, top + step * sections.size() + step / 4);
       canvas.drawRoundRect(backgroundRect, radius, radius, backgroundPaint);
     }
     final float textOffset = (textPaint.ascent() + textPaint.descent()) / 2;

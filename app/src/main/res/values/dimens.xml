@@ -5,7 +5,10 @@
     <dimen name="app_bottom_margin">50dp</dimen>
     <dimen name="app_horizontal_margin">6dp</dimen>
     <dimen name="app_vertical_margin">10dp</dimen>
-    <dimen name="section_index_width">24dp</dimen>
+    <!-- A-Z index: whole strip, and the inner column holding the letters.
+         The outer part keeps letters clear of edge gesture zones (system or other apps). -->
+    <dimen name="section_index_width">40dp</dimen>
+    <dimen name="section_index_letters_width">28dp</dimen>
     <dimen name="tile_size">92dp</dimen>
     <dimen name="row_height">60dp</dimen>
     <dimen name="text_tile_size">50sp</dimen>
