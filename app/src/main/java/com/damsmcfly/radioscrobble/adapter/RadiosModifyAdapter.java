@@ -24,12 +24,16 @@
 package com.damsmcfly.radioscrobble.adapter;
 
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -138,6 +142,9 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
     private static final int DRAG_FLAGS = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
     private static final int IDLE_FLAGS = ItemTouchHelper.START | ItemTouchHelper.END;
     private boolean isMoved;
+    private final Paint swipePaint = new Paint();
+    @Nullable
+    private Drawable trash;
 
     @Override
     public void clearView(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
@@ -198,6 +205,30 @@ public class RadiosModifyAdapter extends RadiosDisplayAdapter<RadiosModifyAdapte
       float dY,
       int actionState,
       boolean isCurrentlyActive) {
+      // Swipe to delete: red background and bin, as in the history
+      if ((actionState == ItemTouchHelper.ACTION_STATE_SWIPE) && (dX != 0)) {
+        final View itemView = viewHolder.itemView;
+        swipePaint.setColor(0xFFC62828);
+        if (dX > 0) {
+          c.drawRect(itemView.getLeft(), itemView.getTop(), itemView.getLeft() + dX, itemView.getBottom(), swipePaint);
+        } else {
+          c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(), swipePaint);
+        }
+        if (trash == null) {
+          trash = ContextCompat.getDrawable(itemView.getContext(), R.drawable.ic_delete_white_24dp);
+        }
+        if (trash != null) {
+          final int size = trash.getIntrinsicWidth();
+          final int margin = Math.round(20 * itemView.getResources().getDisplayMetrics().density);
+          final int top = itemView.getTop() + (itemView.getHeight() - size) / 2;
+          // Shown once the row has moved enough to uncover it
+          if (Math.abs(dX) > margin) {
+            final int left = (dX > 0) ? (itemView.getLeft() + margin) : (itemView.getRight() - margin - size);
+            trash.setBounds(left, top, left + size, top + size);
+            trash.draw(c);
+          }
+        }
+      }
       super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
       if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
         final Rect visible = new Rect();
