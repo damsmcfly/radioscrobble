@@ -159,7 +159,7 @@ public class Radio {
     this.mime = mime;
     this.quality = quality;
     this.isPreferred = isPreferred;
-    lastId = Math.max(lastId, Integer.parseInt(this.id));
+    updateLastId(this.id);
   }
 
   private Radio(
@@ -238,9 +238,14 @@ public class Radio {
     return byteArrayOutputStream.toByteArray();
   }
 
+  // Radios may be built on several threads (station database)
   @NonNull
-  private static String getNextId() {
+  private static synchronized String getNextId() {
     return Integer.toString(++lastId);
+  }
+
+  private static synchronized void updateLastId(@NonNull String id) {
+    lastId = Math.max(lastId, Integer.parseInt(id));
   }
 
   @NonNull

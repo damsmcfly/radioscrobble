@@ -54,6 +54,8 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -70,6 +72,7 @@ public class Radios extends ArrayList<Radio> {
   private static final byte JSON_ARRAY_END = ']';
   private static final byte[] JSON_ARRAY_COMMA = ",\n".getBytes();
   private static final Handler HANDLER = new Handler(Looper.getMainLooper());
+  private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
   // Section of names not starting with a letter A-Z; comes first
   public static final String OTHER_SECTION = "#";
   // Whole list order: by section (# first, then A-Z), then by name ignoring case and accents
@@ -364,13 +367,14 @@ public class Radios extends ArrayList<Radio> {
   public void write() {
     final List<Radio> snapshot = new ArrayList<>(this); // on UI thread
     Log.d(LOG_TAG, "write");
-    new Thread(() -> {
+    // One write at a time, in order: concurrent writes would mix in the same file
+    WRITER.execute(() -> {
       try (final FileOutputStream fileOutputStream = new FileOutputStream(fileName)) {
         write(snapshot, fileOutputStream, MIME_JSON);
       } catch (IOException | JSONException exception) {
         Log.e(LOG_TAG, "write: internal failure", exception);
       }
-    }).start();
+    });
   }
 
   private void putOnUiThread(@NonNull Runnable runnable) {

@@ -106,7 +106,7 @@ public class StationFilterFragment extends MainActivityFragment {
     showButton = view.findViewById(R.id.show_stations_button);
     final StationCatalog catalog = StationCatalog.get(requireContext());
     fill(countrySpinner, countryTags, R.string.country, catalog.getCountries());
-    fill(formatSpinner, formatTags, R.string.any_format, catalog.getFormats());
+    fill(formatSpinner, formatTags, R.string.any_format, catalog.getFormats(requireContext()));
     fill(genreSpinner, genreTags, R.string.radio_tag, catalog.getGenres());
     showButton.setOnClickListener(v -> showResults(true));
     final RecyclerView recyclerView = view.findViewById(R.id.filter_recycler_view);

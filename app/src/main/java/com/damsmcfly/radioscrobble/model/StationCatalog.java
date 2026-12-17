@@ -54,6 +54,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 // Station database: built-in stations (assets/stations, never modified) and custom
 // stations (files/custom_stations), both in the same JavaScript format:
@@ -124,6 +127,9 @@ public final class StationCatalog {
   // Radios not yet in the list are added (built-in removed by the user excepted). Background work.
   private static final List<Runnable> SYNC_LISTENERS = new ArrayList<>();
   private static volatile boolean isSyncing = false;
+  private static final int SYNC_BATCH = 24;
+  // Format filter value for the user's own stations
+  public static final String CUSTOM_FORMAT = "custom";
 
   // True while built-in stations are being added to the list
   public static boolean isSyncing() {
@@ -152,18 +158,37 @@ public final class StationCatalog {
         }
       }
       final Set<String> removed = getPreferences(appContext).getStringSet(KEY_REMOVED, Collections.emptySet());
-      final List<Radio> missing = new ArrayList<>();
+      // Logos are decoded, resized and re-encoded: done on all cores,
+      // and stations are added by batches so the list fills in quickly
+      final Handler handler = new Handler(Looper.getMainLooper());
+      final ExecutorService executor = Executors.newFixedThreadPool(Math.max(2, Runtime.getRuntime().availableProcessors()));
+      final List<Future<Radio>> futures = new ArrayList<>();
       for (final Entry entry : catalog.getEntries()) {
         if (!present.contains(entry.id) && !removed.contains(entry.id)) {
-          final Radio radio = catalog.toRadio(appContext, entry);
-          if (radio != null) {
-            missing.add(radio);
-          }
+          futures.add(executor.submit(() -> catalog.toRadio(appContext, entry)));
         }
       }
-      new Handler(Looper.getMainLooper()).post(() -> {
-        if (!missing.isEmpty()) {
-          radios.addAll(missing);
+      List<Radio> batch = new ArrayList<>();
+      for (final Future<Radio> future : futures) {
+        try {
+          final Radio radio = future.get();
+          if (radio != null) {
+            batch.add(radio);
+          }
+        } catch (Exception exception) {
+          Log.w(LOG_TAG, "sync: station not converted", exception);
+        }
+        if (batch.size() >= SYNC_BATCH) {
+          final List<Radio> toAdd = batch;
+          handler.post(() -> radios.addAll(toAdd));
+          batch = new ArrayList<>();
+        }
+      }
+      executor.shutdown();
+      final List<Radio> toAdd = batch;
+      handler.post(() -> {
+        if (!toAdd.isEmpty()) {
+          radios.addAll(toAdd);
         }
         isSyncing = false;
         new ArrayList<>(SYNC_LISTENERS).forEach(Runnable::run);
@@ -228,8 +253,15 @@ public final class StationCatalog {
   }
 
   @NonNull
-  public Map<String, String> getFormats() {
+  public Map<String, String> getFormats(@NonNull Context context) {
     final Map<String, String> result = new LinkedHashMap<>();
+    // The user's own stations first, as a format of their own
+    for (final Entry entry : entries.values()) {
+      if (entry.isCustom) {
+        result.put(context.getString(R.string.my_stations), CUSTOM_FORMAT);
+        break;
+      }
+    }
     for (final Map.Entry<String, String> format : FORMATS.entrySet()) {
       for (final Entry entry : entries.values()) {
         if (entry.formats.contains(format.getKey())) {
@@ -552,7 +584,7 @@ public final class StationCatalog {
 
     public boolean matches(@Nullable String countryFilter, @Nullable String formatFilter, @Nullable String genreFilter) {
       return ((countryFilter == null) || countryFilter.equals(country)) &&
-        ((formatFilter == null) || formats.contains(formatFilter)) &&
+        ((formatFilter == null) || (CUSTOM_FORMAT.equals(formatFilter) ? isCustom : formats.contains(formatFilter))) &&
         ((genreFilter == null) || genres.contains(genreFilter));
     }
   }
