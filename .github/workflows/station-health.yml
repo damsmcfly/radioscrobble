@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Try every stream
-        run: python3 .github/scripts/station_health.py app/src/main/assets/stations/js/stations report.md
+        run: python3 .github/scripts/station_health.py app/src/main/assets/stations/js report.md
 
       - name: Update the report issue
         env:
