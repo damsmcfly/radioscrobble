@@ -253,4 +253,6 @@
     <string name="backup_saved">Sauvegarde enregistrée</string>
     <string name="backup_restored">Sauvegarde restaurée : %1$d stations personnelles ajoutées, %2$d favoris</string>
     <string name="backup_not_valid">Ce fichier n\'est pas une sauvegarde radioscrobble</string>
+    <string name="alarm_backup_sound">Station indisponible : sonnerie d\'alarme à la place</string>
+    <string name="alarm_stop_sound">Arrêter la sonnerie</string>
 </resources>

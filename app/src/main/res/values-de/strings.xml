@@ -138,4 +138,6 @@
     <string name="action_all">ALLE AUSWÄHLEN</string>
     <string name="drawer_open">Navigationsleiste öffnen</string>
     <string name="drawer_close">Navigationsleiste schließen</string>
+    <string name="alarm_backup_sound">Sender nicht verfügbar: stattdessen Wecker-Ton</string>
+    <string name="alarm_stop_sound">Ton stoppen</string>
 </resources>

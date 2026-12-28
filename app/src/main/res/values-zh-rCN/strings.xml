@@ -138,4 +138,6 @@
     <string name="action_all">全选</string>
     <string name="drawer_open">打开导航抽屉</string>
     <string name="drawer_close">关闭导航抽屉</string>
+    <string name="alarm_backup_sound">电台无法播放：改为播放闹钟铃声</string>
+    <string name="alarm_stop_sound">停止铃声</string>
 </resources>

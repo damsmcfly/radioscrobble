@@ -138,4 +138,6 @@
     <string name="action_all">ВЫБРАТЬ ВСЁ</string>
     <string name="drawer_open">Открыть панель навигации</string>
     <string name="drawer_close">Закрыть панель навигации</string>
+    <string name="alarm_backup_sound">Станция недоступна: вместо неё звучит сигнал будильника</string>
+    <string name="alarm_stop_sound">Остановить сигнал</string>
 </resources>

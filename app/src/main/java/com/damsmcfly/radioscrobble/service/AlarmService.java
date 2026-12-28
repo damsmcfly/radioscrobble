@@ -37,10 +37,14 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.icu.text.DateFormat;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -57,6 +61,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
+import androidx.media3.common.Player;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionCommand;
 import androidx.media3.session.SessionToken;
@@ -79,6 +84,13 @@ public class AlarmService extends Service {
   private static final String KEY_RADIO_NAME = "alarm_radio_name";
   private static final String ALARM_TRIGGERED = "com.damsmcfly.radioscrobble.ALARM_TRIGGERED";
   private static final String ALARM_CANCEL = "com.damsmcfly.radioscrobble.ALARM_CANCEL";
+  private static final String ALARM_STOP_BACKUP = "com.damsmcfly.radioscrobble.ALARM_STOP_BACKUP";
+  // Backup sound: when the station isn't playing this long after the alarm time
+  private static final long BACKUP_DELAY_MS = 30 * 1000L;
+  // While the backup sound plays, the station is tried again at this pace
+  private static final long STATION_RETRY_MS = 60 * 1000L;
+  // Backup sound stops by itself after this time (same as the alarm wake lock)
+  private static final long BACKUP_MAX_MS = 10 * 60 * 1000L;
   private final AlarmServiceBinder binder = new AlarmServiceBinder();
   private final NetworkRequest networkRequest = new NetworkRequest.Builder()
     .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -98,6 +110,21 @@ public class AlarmService extends Service {
     Log.d(LOG_TAG, "Android Auto " + (connected ? "CONNECTED" : "DISCONNECTED"));
   };
   private String channelId;
+  // Set from the alarm time until the station plays, or the backup sound is stopped
+  private boolean isWaitingForStation = false;
+  @Nullable
+  private MediaPlayer backupPlayer;
+  private final Player.Listener stationListener = new Player.Listener() {
+    @Override
+    public void onIsPlayingChanged(boolean isPlaying) {
+      if (isPlaying) {
+        onStationPlaying();
+      }
+    }
+  };
+  private final Runnable backupCheck = this::checkStation;
+  private final Runnable stationRetry = this::retryStation;
+  private final Runnable backupTimeout = this::stopWaitingForStation;
   @Nullable
   private ListenableFuture<MediaController> controllerFuture;
   @Nullable
@@ -160,6 +187,7 @@ public class AlarmService extends Service {
     super.onDestroy();
     Log.d(LOG_TAG, "onDestroy");
     // Robustness
+    stopWaitingForStation();
     releaseAlarm();
     releaseController();
     releaseConnectivityManagerCallback();
@@ -193,7 +221,14 @@ public class AlarmService extends Service {
     if (ALARM_CANCEL.equals(intent.getAction())) {
       binder.cancelAlarm();
       return super.onStartCommand(intent, flags, startId);
+    } else if (ALARM_STOP_BACKUP.equals(intent.getAction())) {
+      stopWaitingForStation();
+      return START_STICKY;
     } else if (ALARM_TRIGGERED.equals(intent.getAction())) {
+      // Backup sound if the station doesn't play soon
+      isWaitingForStation = true;
+      HANDLER.removeCallbacks(backupCheck);
+      HANDLER.postDelayed(backupCheck, BACKUP_DELAY_MS);
       // Wake lock
       final PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
       final PowerManager.WakeLock wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, LOG_TAG);
@@ -250,9 +285,116 @@ public class AlarmService extends Service {
       .build();
   }
 
+  // Station not playing at the end of the delay: backup sound, station tried again meanwhile
+  private void checkStation() {
+    if (!isWaitingForStation) {
+      return;
+    }
+    if ((mediaController != null) && mediaController.isPlaying()) {
+      onStationPlaying();
+      return;
+    }
+    Log.d(LOG_TAG, "checkStation: station not playing => backup sound");
+    startBackupSound();
+    HANDLER.postDelayed(stationRetry, STATION_RETRY_MS);
+    HANDLER.postDelayed(backupTimeout, BACKUP_MAX_MS);
+  }
+
+  // Without connection, the network callback launches the station when it comes back
+  private void retryStation() {
+    if (!isWaitingForStation) {
+      return;
+    }
+    final Radio radio = binder.getRadio();
+    if ((mediaController != null) && (radio != null) && !mediaController.isPlaying()) {
+      Log.d(LOG_TAG, "retryStation: " + radio.getName());
+      final Bundle args = new Bundle();
+      args.putString(getString(R.string.key_alarm_radio), radio.getId());
+      mediaController.sendCustomCommand(new SessionCommand(RadioService.ACTION_ALARM_PLAY, Bundle.EMPTY), args);
+    }
+    HANDLER.postDelayed(stationRetry, STATION_RETRY_MS);
+  }
+
+  // Called from the controller listener: the controller is released on the next loop
+  private void onStationPlaying() {
+    Log.d(LOG_TAG, "onStationPlaying");
+    HANDLER.post(this::stopWaitingForStation);
+  }
+
+  private void stopWaitingForStation() {
+    final boolean wasBackup = (backupPlayer != null);
+    isWaitingForStation = false;
+    HANDLER.removeCallbacks(backupCheck);
+    HANDLER.removeCallbacks(stationRetry);
+    HANDLER.removeCallbacks(backupTimeout);
+    if (backupPlayer != null) {
+      backupPlayer.release();
+      backupPlayer = null;
+    }
+    releaseController();
+    // Back to the next alarm notification
+    if (wasBackup && isStarted) {
+      notifyIfAllowed(getNotification(true));
+    }
+  }
+
+  // Phone's default alarm sound, on the alarm channel like the station
+  private void startBackupSound() {
+    if (backupPlayer != null) {
+      return;
+    }
+    Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+    if (uri == null) {
+      uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+    }
+    if (uri == null) {
+      Log.e(LOG_TAG, "startBackupSound: no sound available");
+      return;
+    }
+    final MediaPlayer mediaPlayer = new MediaPlayer();
+    try {
+      mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build());
+      mediaPlayer.setDataSource(this, uri);
+      mediaPlayer.setLooping(true);
+      mediaPlayer.prepare();
+      mediaPlayer.start();
+      backupPlayer = mediaPlayer;
+      notifyIfAllowed(getBackupNotification());
+    } catch (Exception exception) {
+      Log.e(LOG_TAG, "startBackupSound: internal failure", exception);
+      mediaPlayer.release();
+    }
+  }
+
+  @NonNull
+  private Notification getBackupNotification() {
+    return new NotificationCompat.Builder(this, channelId)
+      .setSmallIcon(R.drawable.ic_mic_white_24dp)
+      .setContentTitle(getString(R.string.alarm_title))
+      .setContentText(getString(R.string.alarm_backup_sound))
+      .setCategory(NotificationCompat.CATEGORY_ALARM)
+      .addAction(R.drawable.ic_stop_white_24dp, getString(R.string.alarm_stop_sound), PendingIntent.getForegroundService(
+        this,
+        1,
+        new Intent(ALARM_STOP_BACKUP, null, this, AlarmService.class),
+        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+      .build();
+  }
+
+  private void notifyIfAllowed(@NonNull Notification notification) {
+    if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) ||
+      (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)) {
+      NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification);
+    }
+  }
+
   private void releaseController() {
     // Robustness: force suspended connection
     if (mediaController != null) {
+      mediaController.removeListener(stationListener);
       mediaController.release();
       mediaController = null;
     }
@@ -395,6 +537,7 @@ public class AlarmService extends Service {
       getSharedPreferences().edit().putBoolean(KEY_ARMED, false).apply();
       // Notification may have been posted after a reboot, without the service
       NotificationManagerCompat.from(AlarmService.this).cancel(NOTIFICATION_ID);
+      stopWaitingForStation();
       releaseAlarm();
       releaseController();
       if (listener != null) {
@@ -495,7 +638,7 @@ public class AlarmService extends Service {
       if (isAndroidAutoConnected) {
         // Skipped this time only: next alarm is already set
         Log.d(LOG_TAG, "launch: Android Auto is connected => no launch");
-        releaseController();
+        stopWaitingForStation();
         return;
       }
       final Radio radio = binder.getRadio();
@@ -508,7 +651,15 @@ public class AlarmService extends Service {
         final Bundle args = new Bundle();
         args.putString(getString(R.string.key_alarm_radio), radio.getId());
         mediaController.sendCustomCommand(new SessionCommand(RadioService.ACTION_ALARM_PLAY, Bundle.EMPTY), args);
-        releaseController();
+        if (isWaitingForStation) {
+          // Kept until the station plays, to stop the backup sound then
+          mediaController.addListener(stationListener);
+          if (mediaController.isPlaying()) {
+            onStationPlaying();
+          }
+        } else {
+          releaseController();
+        }
         return;
       }
       // Something went wrong, cancel alarm
