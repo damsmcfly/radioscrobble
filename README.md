@@ -25,8 +25,9 @@ Internet radio for Android that remembers what you heard. Pick a station, follow
 <p align="center">
   <img src="https://github.com/user-attachments/assets/a9c1d456-ae53-408f-a846-fb6ec971ec34" width="200" alt="radioscrobble screenshot">
   <img src="https://github.com/user-attachments/assets/de0d2649-c6cf-49af-b463-a86a0e7f8927" width="200" alt="radioscrobble screenshot">
-  <img src="https://github.com/user-attachments/assets/479155ea-0be1-496d-8308-17c830c8ba6a" width="200" alt="radioscrobble screenshot">
-  <img src="https://github.com/user-attachments/assets/cda76926-0615-49d7-829e-4aca98a8566d" width="200" alt="radioscrobble screenshot">
+  <img src="https://github.com/user-attachments/assets/4ba4a23a-c767-40ae-8226-e617f2afbda6" width="200" alt="radioscrobble screenshot">
+  <img src="https://github.com/user-attachments/assets/305d6155-0be3-4193-bb87-d7d20d86d8d2" width="200" alt="radioscrobble screenshot">
+
 </p>
 
 <p align="center">
