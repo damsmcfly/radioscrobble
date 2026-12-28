@@ -97,6 +97,7 @@ public class AlarmService extends Service {
   public static final String EXTRA_RADIO_ID = "radio_id";
   public static final String EXTRA_SNOOZE_MINUTES = "snooze_minutes";
   private static final String KEY_SNOOZE_MINUTES = "alarm_snooze_minutes";
+  private static final String KEY_FADE_SECONDS = "alarm_fade_seconds";
   public static final int DEFAULT_SNOOZE_MINUTES = 10;
   // Ringing screen and notification end by themselves after this time
   private static final long RINGING_MAX_MS = 10 * 60 * 1000L;
@@ -164,6 +165,11 @@ public class AlarmService extends Service {
 
   public static int getSnoozeMinutes(@NonNull Context context) {
     return context.getSharedPreferences(LOG_TAG, Context.MODE_PRIVATE).getInt(KEY_SNOOZE_MINUTES, DEFAULT_SNOOZE_MINUTES);
+  }
+
+  // Station fade-in when the alarm rings, 0 for none
+  public static int getFadeSeconds(@NonNull Context context) {
+    return context.getSharedPreferences(LOG_TAG, Context.MODE_PRIVATE).getInt(KEY_FADE_SECONDS, 0);
   }
 
   // Calendar.DAY_OF_WEEK of day at position in locale order
@@ -741,6 +747,14 @@ public class AlarmService extends Service {
 
     public void setSnoozeMinutes(int minutes) {
       getSharedPreferences().edit().putInt(KEY_SNOOZE_MINUTES, minutes).apply();
+    }
+
+    public int getFadeSeconds() {
+      return AlarmService.getFadeSeconds(AlarmService.this);
+    }
+
+    public void setFadeSeconds(int seconds) {
+      getSharedPreferences().edit().putInt(KEY_FADE_SECONDS, seconds).apply();
     }
 
     public boolean isStarted() {

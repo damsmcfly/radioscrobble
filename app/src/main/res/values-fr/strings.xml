@@ -269,6 +269,8 @@
     <string name="alarm_dismiss">Arrêter</string>
     <string name="alarm_slider_hint">Glissez à gauche pour répéter, à droite pour arrêter</string>
     <string name="alarm_snoozed_until">Répétée jusqu\'à %1$s</string>
-    <string name="alarm_heading_snooze">Répétition</string>
+    <string name="alarm_heading_snooze">Répétition (min)</string>
     <string name="alarm_full_screen_off">Autorisez les alarmes en plein écran pour voir l\'écran d\'alarme sur l\'écran verrouillé</string>
+    <string name="alarm_heading_fade">Fondu (s)</string>
+    <string name="alarm_fade_off">Non</string>
 </resources>

@@ -154,6 +154,8 @@
     <string name="alarm_dismiss">关闭</string>
     <string name="alarm_slider_hint">向左滑动稍后提醒，向右滑动关闭</string>
     <string name="alarm_snoozed_until">已推迟到 %1$s</string>
-    <string name="alarm_heading_snooze">稍后提醒</string>
+    <string name="alarm_heading_snooze">稍后提醒（分钟）</string>
     <string name="alarm_full_screen_off">请允许全屏闹钟，以便在锁定屏幕上显示闹钟界面</string>
+    <string name="alarm_heading_fade">渐强（秒）</string>
+    <string name="alarm_fade_off">关</string>
 </resources>

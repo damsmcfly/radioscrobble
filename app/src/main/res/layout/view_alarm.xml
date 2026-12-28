@@ -86,28 +86,76 @@
         <ToggleButton style="@style/DayToggleButton" />
     </LinearLayout>
 
-    <!-- Snooze duration (labels set in code) -->
-    <TextView
-        style="@style/SettingsSection"
-        android:text="@string/alarm_heading_snooze" />
+    <!-- Snooze and fade-in, side by side (labels set in code) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-    <RadioGroup
-        android:id="@+id/snooze_radio_group"
-        style="@style/SegmentGroup">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <RadioButton
-            android:id="@+id/snooze_5_radio_button"
-            style="@style/SegmentButton" />
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/alarm_heading_snooze" />
 
-        <RadioButton
-            android:id="@+id/snooze_10_radio_button"
-            style="@style/SegmentButton" />
+            <RadioGroup
+                android:id="@+id/snooze_radio_group"
+                style="@style/SegmentGroup">
 
-        <RadioButton
-            android:id="@+id/snooze_15_radio_button"
-            style="@style/SegmentButton" />
+                <RadioButton
+                    android:id="@+id/snooze_5_radio_button"
+                    style="@style/SegmentButton" />
 
-    </RadioGroup>
+                <RadioButton
+                    android:id="@+id/snooze_10_radio_button"
+                    style="@style/SegmentButton" />
+
+                <RadioButton
+                    android:id="@+id/snooze_15_radio_button"
+                    style="@style/SegmentButton" />
+
+            </RadioGroup>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/alarm_heading_fade" />
+
+            <RadioGroup
+                android:id="@+id/fade_radio_group"
+                style="@style/SegmentGroup">
+
+                <RadioButton
+                    android:id="@+id/fade_off_radio_button"
+                    style="@style/SegmentButton" />
+
+                <RadioButton
+                    android:id="@+id/fade_30_radio_button"
+                    style="@style/SegmentButton" />
+
+                <RadioButton
+                    android:id="@+id/fade_60_radio_button"
+                    style="@style/SegmentButton" />
+
+            </RadioGroup>
+
+        </LinearLayout>
+
+    </LinearLayout>
 
     <!-- When it rings next (set in code) -->
     <TextView

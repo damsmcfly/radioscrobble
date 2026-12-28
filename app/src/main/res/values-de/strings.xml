@@ -154,6 +154,8 @@
     <string name="alarm_dismiss">Beenden</string>
     <string name="alarm_slider_hint">Nach links zum Schlummern, nach rechts zum Beenden</string>
     <string name="alarm_snoozed_until">Schlummert bis %1$s</string>
-    <string name="alarm_heading_snooze">Schlummern</string>
+    <string name="alarm_heading_snooze">Schlummern (Min.)</string>
     <string name="alarm_full_screen_off">Erlauben Sie Vollbild-Wecker, um den Weckbildschirm auf dem Sperrbildschirm zu sehen</string>
+    <string name="alarm_heading_fade">Einblenden (s)</string>
+    <string name="alarm_fade_off">Aus</string>
 </resources>

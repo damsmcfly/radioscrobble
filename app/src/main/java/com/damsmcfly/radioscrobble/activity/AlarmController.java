@@ -78,6 +78,9 @@ class AlarmController {
   private final android.widget.RadioGroup snoozeRadioGroup;
   private static final int[] SNOOZE_MINUTES = {5, 10, 15};
   private static final int[] SNOOZE_BUTTONS = {R.id.snooze_5_radio_button, R.id.snooze_10_radio_button, R.id.snooze_15_radio_button};
+  private final android.widget.RadioGroup fadeRadioGroup;
+  private static final int[] FADE_SECONDS = {0, 30, 60};
+  private static final int[] FADE_BUTTONS = {R.id.fade_off_radio_button, R.id.fade_30_radio_button, R.id.fade_60_radio_button};
   private static final long NEXT_ALARM_REFRESH_MS = 30 * 1000L;
   // Countdown kept right while the page is shown
   private final Runnable nextAlarmRefresher = new Runnable() {
@@ -181,8 +184,12 @@ class AlarmController {
     nextAlarmTextView = view.findViewById(R.id.next_alarm_text_view);
     snoozeRadioGroup = view.findViewById(R.id.snooze_radio_group);
     for (int i = 0; i < SNOOZE_BUTTONS.length; i++) {
-      ((android.widget.RadioButton) view.findViewById(SNOOZE_BUTTONS[i])).setText(
-        mainActivity.getString(R.string.alarm_in_minutes, SNOOZE_MINUTES[i]));
+      ((android.widget.RadioButton) view.findViewById(SNOOZE_BUTTONS[i])).setText(String.valueOf(SNOOZE_MINUTES[i]));
+    }
+    fadeRadioGroup = view.findViewById(R.id.fade_radio_group);
+    for (int i = 0; i < FADE_BUTTONS.length; i++) {
+      ((android.widget.RadioButton) view.findViewById(FADE_BUTTONS[i])).setText(
+        (FADE_SECONDS[i] == 0) ? mainActivity.getString(R.string.alarm_fade_off) : String.valueOf(FADE_SECONDS[i]));
     }
     onOffButton = view.findViewById(R.id.on_off_button);
     // Alarm notification needs the notification permission (Android 13+)
@@ -291,6 +298,21 @@ class AlarmController {
       for (int i = 0; i < SNOOZE_BUTTONS.length; i++) {
         if ((SNOOZE_BUTTONS[i] == checkedId) && (alarmService != null)) {
           alarmService.setSnoozeMinutes(SNOOZE_MINUTES[i]);
+        }
+      }
+    });
+    // Fade-in
+    fadeRadioGroup.setOnCheckedChangeListener(null);
+    final int fadeSeconds = alarmService.getFadeSeconds();
+    for (int i = 0; i < FADE_SECONDS.length; i++) {
+      if (FADE_SECONDS[i] == fadeSeconds) {
+        fadeRadioGroup.check(FADE_BUTTONS[i]);
+      }
+    }
+    fadeRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+      for (int i = 0; i < FADE_BUTTONS.length; i++) {
+        if ((FADE_BUTTONS[i] == checkedId) && (alarmService != null)) {
+          alarmService.setFadeSeconds(FADE_SECONDS[i]);
         }
       }
     });

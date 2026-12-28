@@ -154,6 +154,8 @@
     <string name="alarm_dismiss">Выключить</string>
     <string name="alarm_slider_hint">Влево — отложить, вправо — выключить</string>
     <string name="alarm_snoozed_until">Отложено до %1$s</string>
-    <string name="alarm_heading_snooze">Повтор сигнала</string>
+    <string name="alarm_heading_snooze">Повтор (мин)</string>
     <string name="alarm_full_screen_off">Разрешите полноэкранные будильники, чтобы видеть экран будильника на заблокированном экране</string>
+    <string name="alarm_heading_fade">Нарастание (с)</string>
+    <string name="alarm_fade_off">Выкл.</string>
 </resources>

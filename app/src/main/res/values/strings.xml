@@ -291,6 +291,8 @@
     <string name="alarm_dismiss">Dismiss</string>
     <string name="alarm_slider_hint">Slide left to snooze, right to dismiss</string>
     <string name="alarm_snoozed_until">Snoozed until %1$s</string>
-    <string name="alarm_heading_snooze">Snooze</string>
+    <string name="alarm_heading_snooze">Snooze (min)</string>
     <string name="alarm_full_screen_off">Allow full-screen alarms to see the alarm screen over the lock screen</string>
+    <string name="alarm_heading_fade">Fade-in (s)</string>
+    <string name="alarm_fade_off">Off</string>
 </resources>

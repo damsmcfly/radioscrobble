@@ -155,7 +155,9 @@ public final class Backup {
       final JSONObject alarmJson = new JSONObject()
         .put("hour", hour)
         .put("minute", alarm.getInt(context.getString(R.string.key_alarm_minute), 0))
-        .put("days", alarm.getInt(context.getString(R.string.key_alarm_days), 0x7F));
+        .put("days", alarm.getInt(context.getString(R.string.key_alarm_days), 0x7F))
+        .put("snoozeMinutes", alarm.getInt("alarm_snooze_minutes", 10))
+        .put("fadeSeconds", alarm.getInt("alarm_fade_seconds", 0));
       final Radio alarmRadio = radios.getRadioFromId(alarm.getString(context.getString(R.string.key_alarm_radio), ""));
       if (alarmRadio != null) {
         alarmJson.put("station", reference(alarmRadio, own));
@@ -268,7 +270,9 @@ public final class Backup {
       final SharedPreferences.Editor editor = context.getSharedPreferences(ALARM_PREFERENCES, Context.MODE_PRIVATE).edit()
         .putInt(context.getString(R.string.key_alarm_hour), alarmJson.optInt("hour", 7))
         .putInt(context.getString(R.string.key_alarm_minute), alarmJson.optInt("minute", 0))
-        .putInt(context.getString(R.string.key_alarm_days), alarmJson.optInt("days", 0x7F));
+        .putInt(context.getString(R.string.key_alarm_days), alarmJson.optInt("days", 0x7F))
+        .putInt("alarm_snooze_minutes", alarmJson.optInt("snoozeMinutes", 10))
+        .putInt("alarm_fade_seconds", alarmJson.optInt("fadeSeconds", 0));
       final Radio alarmRadio = resolve(alarmJson.optJSONObject("station"), restoredOwn);
       if (alarmRadio != null) {
         editor.putString(context.getString(R.string.key_alarm_radio), alarmRadio.getId());

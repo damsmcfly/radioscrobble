@@ -45,6 +45,24 @@ class LocalSessionDevice extends SessionDevice {
   private static final Handler HANDLER = new Handler(Looper.getMainLooper());
   private static final float MEDIA_VOLUME_DEFAULT = 1.0f;
   private static final float MEDIA_VOLUME_DUCK = 0.2f;
+  private static final long FADE_STEP_MS = 100;
+  // Alarm fade-in: from silence to full volume once the station plays (0: none)
+  private final long fadeMs;
+  private long fadeStart = 0;
+  private boolean isFading = false;
+  private final Runnable fadeStep = new Runnable() {
+    @Override
+    public void run() {
+      final float progress = Math.min(1f, (System.currentTimeMillis() - fadeStart) / (float) fadeMs);
+      // Squared: gentle start, as loudness is perceived
+      exoPlayer.setVolume(MEDIA_VOLUME_DEFAULT * progress * progress);
+      if (progress < 1f) {
+        HANDLER.postDelayed(this, FADE_STEP_MS);
+      } else {
+        isFading = false;
+      }
+    }
+  };
   private static final IntentFilter AUDIO_NOISY_INTENT_FILTER =
     new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
   @NonNull
@@ -74,12 +92,17 @@ class LocalSessionDevice extends SessionDevice {
       .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
       .build();
     exoPlayer.setAudioAttributes(audioAttributes, false);
+    fadeMs = isAlarm ? AlarmService.getFadeSeconds(context) * 1000L : 0;
+    if (fadeMs > 0) {
+      exoPlayer.setVolume(0f);
+    }
     audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
     final AudioManager.OnAudioFocusChangeListener audioManagerOnAudioFocusChangeListener = focusChange -> {
       Log.d(LOG_TAG, "onAudioFocusChange: " + focusChange);
       switch (focusChange) {
         case AudioManager.AUDIOFOCUS_GAIN:
-          if (isPlaying()) {
+          // A running fade-in sets the volume itself
+          if (isPlaying() && !isFading) {
             setVolume(MEDIA_VOLUME_DEFAULT);
           } else if (playOnAudioFocus) {
             play();
@@ -129,6 +152,12 @@ class LocalSessionDevice extends SessionDevice {
 
   @Override
   public void onIsPlayingChanged(boolean isPlaying) {
+    // Fade-in starts with the sound, once
+    if (isPlaying && (fadeMs > 0) && (fadeStart == 0)) {
+      fadeStart = System.currentTimeMillis();
+      isFading = true;
+      HANDLER.post(fadeStep);
+    }
     if (exoPlayer.getPlaybackState() == ExoPlayer.STATE_READY) {
       onState(isPlaying ? State.PLAYING : State.PAUSED);
     }
@@ -160,6 +189,7 @@ class LocalSessionDevice extends SessionDevice {
 
   @Override
   void release() {
+    HANDLER.removeCallbacks(fadeStep);
     releaseAudioAndListeners();
     super.release();
   }
