@@ -33,13 +33,17 @@ Internet radio for Android that remembers what you heard. Pick a station, follow
   <img src="https://github.com/user-attachments/assets/71915bec-df84-4776-a63d-a77386cb21bc" width="200" alt="radioscrobble screenshot">
   <img src="https://github.com/user-attachments/assets/04b80e65-36a6-4380-a76b-a0a3ee48d51d" width="200" alt="radioscrobble screenshot">
   <img src="https://github.com/user-attachments/assets/4f034e33-7096-482c-af6c-02e3b0246ab1" width="200" alt="radioscrobble screenshot">
-  <img src="https://github.com/user-attachments/assets/2c88061e-3a9e-48ea-a1a2-43203d133990" width="200" alt="radioscrobble screenshot">
+  <img src="https://github.com/user-attachments/assets/bb42d62d-004c-4cb7-a433-b8a3c7654923" width="200" alt="radioscrobble screenshot">
 </p>
 
 <p align="center">
+  <img src="https://github.com/user-attachments/assets/9ca32bff-618c-492a-ae87-d82ddb699ee4" width="200" alt="radioscrobble screenshot">
   <img src="https://github.com/user-attachments/assets/8814159f-8885-4cbf-a043-82d87eeb7ca0" width="200" alt="radioscrobble screenshot">
   <img src="https://github.com/user-attachments/assets/57042e9d-636d-4f5e-9224-0808a769039f" width="200" alt="radioscrobble screenshot">
   <img src="https://github.com/user-attachments/assets/8ec031cf-b543-4599-8d47-5bfe99e6f892" width="200" alt="radioscrobble screenshot">
+</p>
+
+<p align="center">
   <img src="https://github.com/user-attachments/assets/666aa3d5-8bab-46e0-bf5f-438d68f5424e" width="200" alt="radioscrobble screenshot">
 </p>
 
