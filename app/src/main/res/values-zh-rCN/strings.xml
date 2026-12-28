@@ -158,4 +158,13 @@
     <string name="alarm_full_screen_off">请允许全屏闹钟，以便在锁定屏幕上显示闹钟界面</string>
     <string name="alarm_heading_fade">渐强（秒）</string>
     <string name="alarm_fade_off">关</string>
+    <!-- Update check -->
+    <string name="update_check">检查更新</string>
+    <string name="update_available_title">有可用更新</string>
+    <string name="update_available_message">版本 %1$s 已发布（当前版本 %2$s）。</string>
+    <string name="update_download">下载</string>
+    <string name="update_later">稍后</string>
+    <string name="update_skip">跳过此版本</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_check_failed">无法检查更新</string>
 </resources>

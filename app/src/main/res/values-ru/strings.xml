@@ -158,4 +158,13 @@
     <string name="alarm_full_screen_off">Разрешите полноэкранные будильники, чтобы видеть экран будильника на заблокированном экране</string>
     <string name="alarm_heading_fade">Нарастание (с)</string>
     <string name="alarm_fade_off">Выкл.</string>
+    <!-- Update check -->
+    <string name="update_check">Проверять обновления</string>
+    <string name="update_available_title">Доступно обновление</string>
+    <string name="update_available_message">Доступна версия %1$s (у вас %2$s).</string>
+    <string name="update_download">Скачать</string>
+    <string name="update_later">Позже</string>
+    <string name="update_skip">Пропустить эту версию</string>
+    <string name="update_up_to_date">У вас последняя версия</string>
+    <string name="update_check_failed">Не удалось проверить обновления</string>
 </resources>

@@ -25,6 +25,13 @@
         android:gravity="center"
         android:textSize="13sp" />
 
+    <Button
+        android:id="@+id/about_update_button"
+        style="@style/FormButton"
+        android:layout_gravity="center"
+        android:layout_marginTop="4dp"
+        android:text="@string/update_check" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

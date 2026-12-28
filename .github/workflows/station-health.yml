@@ -1,0 +1,38 @@
+# Weekly (and on demand): tries every built-in stream; keeps one "Station health report" issue up to date
+name: Station health
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Try every stream
+        run: python3 .github/scripts/station_health.py app/src/main/assets/stations/js/stations report.md
+
+      - name: Update the report issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Station health report"
+          NUMBER=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ -s report.md ]; then
+            # Body edited in place: no new notification each week
+            if [ -n "$NUMBER" ]; then
+              gh api -X PATCH "repos/${{ github.repository }}/issues/$NUMBER" -F body=@report.md > /dev/null
+            else
+              gh api "repos/${{ github.repository }}/issues" -f title="$TITLE" -F body=@report.md > /dev/null
+            fi
+          elif [ -n "$NUMBER" ]; then
+            gh api "repos/${{ github.repository }}/issues/$NUMBER/comments" -f body="Every built-in stream works again." > /dev/null
+            gh api -X PATCH "repos/${{ github.repository }}/issues/$NUMBER" -f state=closed > /dev/null
+          fi

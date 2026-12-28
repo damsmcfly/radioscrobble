@@ -273,4 +273,13 @@
     <string name="alarm_full_screen_off">Autorisez les alarmes en plein écran pour voir l\'écran d\'alarme sur l\'écran verrouillé</string>
     <string name="alarm_heading_fade">Fondu (s)</string>
     <string name="alarm_fade_off">Non</string>
+    <!-- Update check -->
+    <string name="update_check">Vérifier les mises à jour</string>
+    <string name="update_available_title">Mise à jour disponible</string>
+    <string name="update_available_message">La version %1$s est disponible (vous avez la %2$s).</string>
+    <string name="update_download">Télécharger</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_skip">Ignorer cette version</string>
+    <string name="update_up_to_date">Vous avez la dernière version</string>
+    <string name="update_check_failed">Impossible de vérifier les mises à jour</string>
 </resources>

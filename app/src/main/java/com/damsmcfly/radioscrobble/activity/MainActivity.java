@@ -256,7 +256,10 @@ public class MainActivity extends AppCompatActivity {
         }
       });
     }
+    aboutView.findViewById(R.id.about_update_button).setOnClickListener(v -> UpdateChecker.check(this, true));
     aboutPage = new Page(this, R.string.title_about).setView(aboutView);
+    // New version on GitHub?
+    UpdateChecker.checkIfDue(this);
     // Permission page
     final View permissionView = LayoutInflater.from(this).inflate(R.layout.view_permission, null);
     permissionMessageTextView = permissionView.findViewById(R.id.permission_message);

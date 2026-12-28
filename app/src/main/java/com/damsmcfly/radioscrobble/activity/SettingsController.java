@@ -188,6 +188,11 @@ class SettingsController {
     playLastRadioCheckBox.setChecked(isPlayLastRadio());
     playLastRadioCheckBox.setOnCheckedChangeListener((buttonView, isChecked) ->
       sharedPreferences.edit().putBoolean(mainActivity.getString(R.string.key_play_last_radio), isChecked).apply());
+    // New versions on GitHub
+    final CompoundButton updateCheckSwitch = view.findViewById(R.id.update_check_switch);
+    updateCheckSwitch.setChecked(sharedPreferences.getBoolean(mainActivity.getString(R.string.key_update_check), true));
+    updateCheckSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
+      sharedPreferences.edit().putBoolean(mainActivity.getString(R.string.key_update_check), isChecked).apply());
     return new Page(mainActivity, R.string.title_settings).setView(view);
   }
 

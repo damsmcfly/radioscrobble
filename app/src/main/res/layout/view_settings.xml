@@ -124,4 +124,12 @@
         android:text="@string/play_last_radio_check_box"
         android:textSize="15sp" />
 
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/update_check_switch"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:paddingHorizontal="3dp"
+        android:text="@string/update_check"
+        android:textSize="15sp" />
+
 </LinearLayout>

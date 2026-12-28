@@ -46,4 +46,7 @@
     <string name="key_lastfm_status" translatable="false">key_lastfm_status</string>
     <string name="key_listenbrainz_status" translatable="false">key_listenbrainz_status</string>
     <string name="key_start_favorites" translatable="false">key_start_favorites</string>
+    <string name="key_update_check" translatable="false">key_update_check</string>
+    <string name="key_update_last_check" translatable="false">key_update_last_check</string>
+    <string name="key_update_skipped" translatable="false">key_update_skipped</string>
 </resources>
