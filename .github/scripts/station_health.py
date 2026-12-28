@@ -15,7 +15,7 @@ import urllib.request
 TRIES = 3
 WAIT_S = 20
 TIMEOUT_S = 15
-USER_AGENT = "Mozilla/5.0 (Linux; Android 14) radioscrobble-health-check"
+USER_AGENT = "Mozilla/5.0 (compatible; radioscrobble)"  # same as the app
 KEY = re.compile(r'(\w+)\s*:\s*\{')
 STREAM = re.compile(r'streamUrl\s*:\s*"([^"]+)"')
 
@@ -65,7 +65,7 @@ def main():
     if failures:
         lines.append("%d of %d built-in streams failed %d tries, %d s apart (%s UTC).\n"
                      % (len(failures), len(all_stations), TRIES, WAIT_S, time.strftime("%Y-%m-%d %H:%M", time.gmtime())))
-        lines.append("Checked from a GitHub server in the US: \"HTTP 403\" can mean region-locked rather than down.\n")
+        lines.append("Checked from a GitHub server in the US: \"HTTP 401/403\" can mean the station blocks servers or other regions rather than being down. Try those on a phone before removing them.\n")
         lines.append("| File | Station | Problem | Stream |")
         lines.append("|---|---|---|---|")
         for (file, key, url), reason in sorted(failures):
