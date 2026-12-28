@@ -169,8 +169,8 @@ class AlarmController {
         hour = newHour;
         minute = newMinute;
         showTime();
-        // Running alarm follows time changes
-        if (onOffButton.isChecked()) {
+        // Running alarm follows time changes (switch set up below)
+        if (AlarmController.this.onOffButton.isChecked()) {
           setAlarm();
         }
         updateNextAlarm();
