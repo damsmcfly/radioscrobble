@@ -55,6 +55,7 @@ import com.damsmcfly.radioscrobble.adapter.SectionIndexView;
 import com.damsmcfly.radioscrobble.cast.CastManager;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.Radios;
+import com.damsmcfly.radioscrobble.service.NowPlayingFeeds;
 import com.damsmcfly.radioscrobble.model.StationCatalog;
 
 public class MainFragment extends MainActivityFragment {
@@ -106,6 +107,57 @@ public class MainFragment extends MainActivityFragment {
   private RadiosMainAdapter radiosMainAdapter;
   private RecyclerView radiosRecyclerView;
 
+  private static final long NOW_PLAYING_REFRESH_MS = 60 * 1000L;
+  private static final long NOW_PLAYING_SCROLL_DELAY_MS = 700;
+  private final android.os.Handler nowPlayingHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+  private final Runnable nowPlayingRefresher = new Runnable() {
+    @Override
+    public void run() {
+      requestNowPlaying();
+      nowPlayingHandler.postDelayed(this, NOW_PLAYING_REFRESH_MS);
+    }
+  };
+  private final Runnable nowPlayingAfterScroll = this::requestNowPlaying;
+
+  // Feeds of the stations on screen; only their tiles are refreshed
+  private void requestNowPlaying() {
+    if (!isResumed() || (radiosMainAdapter == null) || (radiosRecyclerView == null)) {
+      return;
+    }
+    final java.util.List<Integer> positions = new java.util.ArrayList<>();
+    final android.graphics.Rect rect = new android.graphics.Rect();
+    for (int i = 0; i < radiosRecyclerView.getChildCount(); i++) {
+      final View child = radiosRecyclerView.getChildAt(i);
+      if (child.getLocalVisibleRect(rect)) {
+        positions.add(radiosRecyclerView.getChildAdapterPosition(child));
+      }
+    }
+    final StationCatalog catalog = StationCatalog.get(requireContext());
+    final java.util.List<StationCatalog.Entry> entries = new java.util.ArrayList<>();
+    for (final Radio radio : radiosMainAdapter.getRadiosAt(positions)) {
+      final StationCatalog.Entry entry = catalog.getEntry(radio.getCatalogId());
+      if (entry != null) {
+        entries.add(entry);
+      }
+    }
+    NowPlayingFeeds.request(entries, catalogIds -> {
+      if (radiosMainAdapter != null) {
+        radiosMainAdapter.onNowPlayingChanged(catalogIds);
+      }
+    });
+  }
+
+  @Override
+  public void onPause() {
+    super.onPause();
+    // Nothing fetched while the list isn't shown
+    nowPlayingHandler.removeCallbacksAndMessages(null);
+    final androidx.core.widget.NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
+    if (nestedScrollView != null) {
+      nestedScrollView.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener) null);
+    }
+  }
+
   @Override
   public void onResume() {
     super.onResume();
@@ -120,6 +172,16 @@ public class MainFragment extends MainActivityFragment {
     sectionIndexView = getMainActivity().findViewById(R.id.section_index_view);
     sectionIndexView.setListener(this::scrollToSection);
     updateSectionIndex();
+    // What's playing: now (after layout), every minute, and once scrolling stops
+    nowPlayingHandler.removeCallbacksAndMessages(null);
+    nowPlayingHandler.postDelayed(nowPlayingRefresher, 500);
+    final androidx.core.widget.NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
+    if (nestedScrollView != null) {
+      nestedScrollView.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> {
+        nowPlayingHandler.removeCallbacks(nowPlayingAfterScroll);
+        nowPlayingHandler.postDelayed(nowPlayingAfterScroll, NOW_PLAYING_SCROLL_DELAY_MS);
+      });
+    }
   }
 
 

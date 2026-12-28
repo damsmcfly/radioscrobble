@@ -105,9 +105,15 @@ abstract class RadiosAdapter<V extends RadiosAdapter.ViewHolder>
           setImage(new BitmapDrawable(
             radioTextView.getResources(),
             this.radio.resizeToWidth(getIconWidth())));
-          radioTextView.setText(this.radio.getName());
+          radioTextView.setText(getDisplayText());
         }
       });
+    }
+
+    // Station name; layouts may add to it
+    @NonNull
+    CharSequence getDisplayText() {
+      return radio.getName();
     }
 
     // Icon size; layouts with their own geometry override it

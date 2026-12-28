@@ -34,6 +34,7 @@ import androidx.annotation.Nullable;
 import com.damsmcfly.radioscrobble.R;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.StationCatalog;
+import com.damsmcfly.radioscrobble.service.NowPlayingFeeds;
 
 // Station row (layout row_station): logo | name, location, formats and genres.
 // Shared by the search results and the radio list in row layout.
@@ -58,6 +59,9 @@ public final class StationRow {
     nameTextView.setText(radio.getName());
     nameTextView.setTextColor(UiUtils.getThemeAttributeColor(itemView.getContext(),
       isPlaying ? R.attr.appAccent : android.R.attr.textColorPrimary));
+    // What's playing, when the station has a now-playing feed
+    final String track = NowPlayingFeeds.get(entry);
+    setText(itemView.findViewById(R.id.row_station_now_playing), (track == null) ? null : ("♪ " + track));
     setText(itemView.findViewById(R.id.row_station_location), (entry == null) ? null : entry.location);
     setText(itemView.findViewById(R.id.row_station_tags), (entry == null) ? null : entry.getTagsLabel());
   }

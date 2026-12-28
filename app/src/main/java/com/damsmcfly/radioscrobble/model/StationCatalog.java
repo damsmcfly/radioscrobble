@@ -498,6 +498,9 @@ public final class StationCatalog {
     entry.webUrl = string(fields.get("webUrl"));
     entry.location = string(fields.get("location"));
     entry.timezone = string(fields.get("timezone"));
+    if (!isCustom) {
+      entry.feed = fields;
+    }
     entry.classify();
     if (entry.streamUrl != null) {
       entries.put(id, entry);
@@ -547,6 +550,9 @@ public final class StationCatalog {
     public String location;
     @Nullable
     public String timezone;
+    // Station's fields (now-playing feed description); empty for custom stations
+    @NonNull
+    public Map<String, Object> feed = Collections.emptyMap();
 
     private Entry(@NonNull String id, @Nullable String name, boolean isCustom) {
       this.id = id;

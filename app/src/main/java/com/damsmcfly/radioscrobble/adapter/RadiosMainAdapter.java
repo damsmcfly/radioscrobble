@@ -29,6 +29,13 @@ import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import androidx.core.graphics.ColorUtils;
+import com.damsmcfly.radioscrobble.model.StationCatalog;
+import com.damsmcfly.radioscrobble.service.NowPlayingFeeds;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,6 +58,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.ViewHolder> {
+  private static final float TRACK_SIZE = 0.8f;
   private static final int TYPE_RADIO = 0;
   private static final int TYPE_SECTION = 1;
   // Row layout: same rows as the search results
@@ -138,6 +146,28 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
       }
       items.add(radio);
     }
+  }
+
+  // What's playing changed for these database stations
+  public void onNowPlayingChanged(@NonNull java.util.Set<String> catalogIds) {
+    for (int i = 0; i < items.size(); i++) {
+      final Object item = items.get(i);
+      if ((item instanceof Radio) && catalogIds.contains(((Radio) item).getCatalogId())) {
+        notifyItemChanged(i);
+      }
+    }
+  }
+
+  // Radios shown at these adapter positions (letter headings skipped)
+  @NonNull
+  public List<Radio> getRadiosAt(@NonNull List<Integer> positions) {
+    final List<Radio> result = new ArrayList<>();
+    for (final int position : positions) {
+      if ((position >= 0) && (position < items.size()) && (items.get(position) instanceof Radio)) {
+        result.add((Radio) items.get(position));
+      }
+    }
+    return result;
   }
 
   public boolean isSection(int position) {
@@ -333,10 +363,30 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
       radioTextView.setCompoundDrawablePadding(isTile ? drawablePadding : Math.round(8 * density));
       tileIconSize = Math.round(tileWidth * 0.55f);
       radioTextView.getLayoutParams().width = ViewGroup.LayoutParams.MATCH_PARENT;
+      radioTextView.setMaxLines(isTile ? 3 : 2);
       radioTextView.getLayoutParams().height = isTile ?
-        // Room for the logo and exactly two lines of name
-        (2 * verticalPadding + tileIconSize + drawablePadding + 2 * radioTextView.getLineHeight() + Math.round(2 * density)) :
+        // Room for the logo, two lines of name and a smaller line for what's playing (kept on all tiles: even grid)
+        (2 * verticalPadding + tileIconSize + drawablePadding + 2 * radioTextView.getLineHeight() +
+          Math.round(radioTextView.getLineHeight() * TRACK_SIZE) + Math.round(2 * density)) :
         context.getResources().getDimensionPixelSize(R.dimen.row_height);
+    }
+
+    // Tiles: what's playing, smaller and dimmer, under the name
+    @NonNull
+    @Override
+    CharSequence getDisplayText() {
+      final String track = isTileLayout.getAsBoolean() ?
+        NowPlayingFeeds.get(StationCatalog.get(context).getEntry(radio.getCatalogId())) : null;
+      if (track == null) {
+        return radio.getName();
+      }
+      final SpannableStringBuilder text = new SpannableStringBuilder(radio.getName()).append('\n');
+      final int start = text.length();
+      text.append(track);
+      text.setSpan(new RelativeSizeSpan(TRACK_SIZE), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+      text.setSpan(new ForegroundColorSpan(ColorUtils.setAlphaComponent(radioTextView.getCurrentTextColor(), 170)),
+        start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+      return text;
     }
 
     @Override
