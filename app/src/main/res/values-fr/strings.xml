@@ -255,4 +255,12 @@
     <string name="backup_not_valid">Ce fichier n\'est pas une sauvegarde radioscrobble</string>
     <string name="alarm_backup_sound">Station indisponible : sonnerie d\'alarme à la place</string>
     <string name="alarm_stop_sound">Arrêter la sonnerie</string>
+    <!-- Next alarm -->
+    <string name="alarm_next_today">Sonne aujourd\'hui à %1$s, dans %2$s</string>
+    <string name="alarm_next_tomorrow">Sonne demain à %1$s, dans %2$s</string>
+    <string name="alarm_next_day">Sonne %1$s à %2$s, dans %3$s</string>
+    <string name="alarm_next_off">Alarme désactivée</string>
+    <string name="alarm_in_minutes">%1$d min</string>
+    <string name="alarm_in_hours">%1$d h %2$d min</string>
+    <string name="alarm_in_days">%1$d j %2$d h</string>
 </resources>

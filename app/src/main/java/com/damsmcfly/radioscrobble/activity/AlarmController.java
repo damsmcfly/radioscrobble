@@ -51,6 +51,9 @@ import android.widget.Spinner;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.TimePicker;
+import com.damsmcfly.radioscrobble.adapter.UiUtils;
+import java.util.Locale;
+import java.util.Calendar;
 import android.widget.ToggleButton;
 
 import androidx.annotation.NonNull;
@@ -69,6 +72,18 @@ class AlarmController {
   private final MainActivity mainActivity;
   @NonNull
   private final TimePicker timePicker;
+  private final TextView nextAlarmTextView;
+  private static final long NEXT_ALARM_REFRESH_MS = 30 * 1000L;
+  // Countdown kept right while the page is shown
+  private final Runnable nextAlarmRefresher = new Runnable() {
+    @Override
+    public void run() {
+      if (page.isShowing) {
+        updateNextAlarm();
+        HANDLER.postDelayed(this, NEXT_ALARM_REFRESH_MS);
+      }
+    }
+  };
   @NonNull
   private final ImageView imageView;
   @NonNull
@@ -145,6 +160,7 @@ class AlarmController {
     batteryOptimisationUserHint = new UserHint(mainActivity, R.string.key_battery_optimization_press_got_it, R.string.battery_optimization);
     final View view = LayoutInflater.from(mainActivity).inflate(R.layout.view_alarm, null);
     timePicker = view.findViewById(R.id.timePicker);
+    nextAlarmTextView = view.findViewById(R.id.next_alarm_text_view);
     timePicker.setIs24HourView(true);
     onOffButton = view.findViewById(R.id.on_off_button);
     // Alarm notification needs the notification permission (Android 13+)
@@ -161,7 +177,10 @@ class AlarmController {
     onOffButton.setOnClickListener(v -> {
       if (!onOffButton.isChecked()) {
         cancelAlarm();
+        updateNextAlarm();
       } else if (setAlarm()) {
+        // Confirmation: when it will ring
+        mainActivity.tell(updateNextAlarm());
         batteryOptimisationUserHint.show();
         if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) &&
           (mainActivity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
@@ -174,6 +193,7 @@ class AlarmController {
       if (onOffButton.isChecked()) {
         setAlarm();
       }
+      updateNextAlarm();
     };
     imageView = view.findViewById(R.id.imageView);
     radioSpinner = view.findViewById(R.id.alarm_radio_spinner);
@@ -265,6 +285,50 @@ class AlarmController {
       timePicker.setOnTimeChangedListener(timePickerOnTimeChangedListener);
     }
     page.show();
+    HANDLER.removeCallbacks(nextAlarmRefresher);
+    nextAlarmRefresher.run();
+  }
+
+  // "Rings tomorrow at 07:00, in 8 h 12 min" when on, "Alarm off" otherwise; returns the text
+  @NonNull
+  private String updateNextAlarm() {
+    final int days = getDays();
+    final String text;
+    if (!onOffButton.isChecked() || (days == 0)) {
+      text = mainActivity.getString(R.string.alarm_next_off);
+      nextAlarmTextView.setTextColor(UiUtils.getThemeAttributeColor(mainActivity, android.R.attr.textColorSecondary));
+      nextAlarmTextView.setAlpha(0.6f);
+    } else {
+      final Calendar next = AlarmService.getNextAlarm(timePicker.getHour(), timePicker.getMinute(), days, false);
+      final String time = android.text.format.DateFormat.getTimeFormat(mainActivity).format(next.getTime());
+      // Rounded up: "in 1 min" until it rings
+      final long minutes = Math.max(1, (next.getTimeInMillis() - System.currentTimeMillis() + 59999) / 60000);
+      final String in = (minutes < 60) ?
+        mainActivity.getString(R.string.alarm_in_minutes, (int) minutes) :
+        (minutes < 24 * 60) ?
+          mainActivity.getString(R.string.alarm_in_hours, (int) (minutes / 60), (int) (minutes % 60)) :
+          mainActivity.getString(R.string.alarm_in_days, (int) (minutes / (24 * 60)), (int) ((minutes / 60) % 24));
+      final Calendar today = Calendar.getInstance();
+      final Calendar tomorrow = Calendar.getInstance();
+      tomorrow.add(Calendar.DAY_OF_YEAR, 1);
+      if (isSameDay(next, today)) {
+        text = mainActivity.getString(R.string.alarm_next_today, time, in);
+      } else if (isSameDay(next, tomorrow)) {
+        text = mainActivity.getString(R.string.alarm_next_tomorrow, time, in);
+      } else {
+        text = mainActivity.getString(R.string.alarm_next_day,
+          next.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, Locale.getDefault()), time, in);
+      }
+      nextAlarmTextView.setTextColor(UiUtils.getThemeAttributeColor(mainActivity, R.attr.appAccent));
+      nextAlarmTextView.setAlpha(1f);
+    }
+    nextAlarmTextView.setText(text);
+    return text;
+  }
+
+  private static boolean isSameDay(@NonNull Calendar first, @NonNull Calendar second) {
+    return (first.get(Calendar.YEAR) == second.get(Calendar.YEAR)) &&
+      (first.get(Calendar.DAY_OF_YEAR) == second.get(Calendar.DAY_OF_YEAR));
   }
 
   void onActivityStart() {
@@ -283,14 +347,14 @@ class AlarmController {
   private void onDaysChanged() {
     final boolean hasDays = (getDays() != 0);
     onOffButton.setEnabled(hasDays);
-    if (!onOffButton.isChecked()) {
-      return;
+    if (onOffButton.isChecked()) {
+      if (hasDays) {
+        setAlarm();
+      } else {
+        cancelAlarm();
+      }
     }
-    if (hasDays) {
-      setAlarm();
-    } else {
-      cancelAlarm();
-    }
+    updateNextAlarm();
   }
 
   private void cancelAlarm() {

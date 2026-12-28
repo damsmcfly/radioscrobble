@@ -140,4 +140,12 @@
     <string name="drawer_close">关闭导航抽屉</string>
     <string name="alarm_backup_sound">电台无法播放：改为播放闹钟铃声</string>
     <string name="alarm_stop_sound">停止铃声</string>
+    <!-- Next alarm -->
+    <string name="alarm_next_today">今天 %1$s 响铃，%2$s后</string>
+    <string name="alarm_next_tomorrow">明天 %1$s 响铃，%2$s后</string>
+    <string name="alarm_next_day">%1$s %2$s 响铃，%3$s后</string>
+    <string name="alarm_next_off">闹钟已关闭</string>
+    <string name="alarm_in_minutes">%1$d 分钟</string>
+    <string name="alarm_in_hours">%1$d 小时 %2$d 分钟</string>
+    <string name="alarm_in_days">%1$d 天 %2$d 小时</string>
 </resources>

@@ -144,7 +144,7 @@ public class AlarmService extends Service {
 
   // Relaunch skips today; at most one week ahead
   @NonNull
-  private static Calendar getNextAlarm(int hour, int minute, int days, boolean isRelaunch) {
+  public static Calendar getNextAlarm(int hour, int minute, int days, boolean isRelaunch) {
     final Calendar calendar = Calendar.getInstance();
     calendar.set(Calendar.HOUR_OF_DAY, hour);
     calendar.set(Calendar.MINUTE, minute);

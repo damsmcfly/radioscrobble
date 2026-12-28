@@ -277,4 +277,12 @@
     <string name="backup_not_valid">This file is not a radioscrobble backup</string>
     <string name="alarm_backup_sound">Station unavailable: alarm sound playing instead</string>
     <string name="alarm_stop_sound">Stop sound</string>
+    <!-- Next alarm -->
+    <string name="alarm_next_today">Rings today at %1$s, in %2$s</string>
+    <string name="alarm_next_tomorrow">Rings tomorrow at %1$s, in %2$s</string>
+    <string name="alarm_next_day">Rings on %1$s at %2$s, in %3$s</string>
+    <string name="alarm_next_off">Alarm off</string>
+    <string name="alarm_in_minutes">%1$d min</string>
+    <string name="alarm_in_hours">%1$d h %2$d min</string>
+    <string name="alarm_in_days">%1$d d %2$d h</string>
 </resources>

@@ -140,4 +140,12 @@
     <string name="drawer_close">Navigationsleiste schließen</string>
     <string name="alarm_backup_sound">Sender nicht verfügbar: stattdessen Wecker-Ton</string>
     <string name="alarm_stop_sound">Ton stoppen</string>
+    <!-- Next alarm -->
+    <string name="alarm_next_today">Klingelt heute um %1$s, in %2$s</string>
+    <string name="alarm_next_tomorrow">Klingelt morgen um %1$s, in %2$s</string>
+    <string name="alarm_next_day">Klingelt am %1$s um %2$s, in %3$s</string>
+    <string name="alarm_next_off">Wecker aus</string>
+    <string name="alarm_in_minutes">%1$d Min.</string>
+    <string name="alarm_in_hours">%1$d Std. %2$d Min.</string>
+    <string name="alarm_in_days">%1$d T. %2$d Std.</string>
 </resources>

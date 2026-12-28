@@ -140,4 +140,12 @@
     <string name="drawer_close">Закрыть панель навигации</string>
     <string name="alarm_backup_sound">Станция недоступна: вместо неё звучит сигнал будильника</string>
     <string name="alarm_stop_sound">Остановить сигнал</string>
+    <!-- Next alarm -->
+    <string name="alarm_next_today">Сработает сегодня в %1$s, через %2$s</string>
+    <string name="alarm_next_tomorrow">Сработает завтра в %1$s, через %2$s</string>
+    <string name="alarm_next_day">Сработает: %1$s, %2$s, через %3$s</string>
+    <string name="alarm_next_off">Будильник выключен</string>
+    <string name="alarm_in_minutes">%1$d мин</string>
+    <string name="alarm_in_hours">%1$d ч %2$d мин</string>
+    <string name="alarm_in_days">%1$d д %2$d ч</string>
 </resources>
