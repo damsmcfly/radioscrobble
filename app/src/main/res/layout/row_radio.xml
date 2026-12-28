@@ -1,15 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-
-    android:id="@+id/row_radio_name_text_view"
-    style="@style/Widget.AppCompat.Button.Borderless"
+<!-- Tile (or row): logo and name, what's playing in a pill pinned to the bottom -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/row_height"
-    android:layout_margin="@dimen/app_horizontal_margin"
-    android:ellipsize="end"
-    android:fontFamily="sans-serif"
-    android:maxLines="2"
-    android:padding="2dp"
-    android:textAllCaps="false"
-    android:textSize="13sp"
-    android:textStyle="normal" />
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/app_horizontal_margin">
+
+    <TextView
+        android:id="@+id/row_radio_name_text_view"
+        style="@style/Widget.AppCompat.Button.Borderless"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/row_height"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:textAllCaps="false"
+        android:textSize="13sp"
+        android:textStyle="normal" />
+
+    <!-- Above the button, but not clickable: touches go to the tile -->
+    <TextView
+        android:id="@+id/row_radio_now_playing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:elevation="4dp"
+        android:outlineProvider="none"
+        android:ellipsize="marquee"
+        android:focusable="false"
+        android:clickable="false"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="2dp"
+        android:singleLine="true"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+</FrameLayout>

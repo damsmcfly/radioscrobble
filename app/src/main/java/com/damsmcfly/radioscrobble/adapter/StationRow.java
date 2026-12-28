@@ -60,10 +60,36 @@ public final class StationRow {
     nameTextView.setTextColor(UiUtils.getThemeAttributeColor(itemView.getContext(),
       isPlaying ? R.attr.appAccent : android.R.attr.textColorPrimary));
     // What's playing, when the station has a now-playing feed
-    final String track = NowPlayingFeeds.get(entry);
-    setText(itemView.findViewById(R.id.row_station_now_playing), (track == null) ? null : ("♪ " + track));
+    bindNowPlaying(itemView.findViewById(R.id.row_station_now_playing), NowPlayingFeeds.get(entry), false);
     setText(itemView.findViewById(R.id.row_station_location), (entry == null) ? null : entry.location);
     setText(itemView.findViewById(R.id.row_station_tags), (entry == null) ? null : entry.getTagsLabel());
+  }
+
+  // "♪ Artist - Title" in a pill, scrolling slowly when too long; white on the accent background
+  public static void bindNowPlaying(@NonNull TextView view, @Nullable String track, boolean isOnAccent) {
+    if (track == null) {
+      view.setSelected(false);
+      view.setVisibility(View.GONE);
+      return;
+    }
+    final android.content.Context context = view.getContext();
+    final int textColor = isOnAccent ? android.graphics.Color.WHITE :
+      UiUtils.getThemeAttributeColor(context, android.R.attr.textColorPrimary);
+    final int noteColor = isOnAccent ? android.graphics.Color.WHITE : UiUtils.getThemeAttributeColor(context, R.attr.appAccent);
+    final android.text.SpannableString text = new android.text.SpannableString("♪ " + track);
+    text.setSpan(new android.text.style.ForegroundColorSpan(noteColor), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    // Same text: kept, so the scrolling doesn't restart
+    if (!text.toString().contentEquals(view.getText())) {
+      view.setText(text);
+    }
+    view.setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(textColor, 225));
+    final GradientDrawable pill = new GradientDrawable();
+    pill.setCornerRadius(100 * context.getResources().getDisplayMetrics().density);
+    pill.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(textColor, isOnAccent ? 0x40 : 0x24));
+    view.setBackground(pill);
+    view.setVisibility(View.VISIBLE);
+    // Marquee runs on the selected view
+    view.setSelected(true);
   }
 
   private static void setText(@NonNull TextView textView, @Nullable String text) {

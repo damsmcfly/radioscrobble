@@ -84,7 +84,7 @@ public final class NowPlayingFeeds {
   private NowPlayingFeeds() {
   }
 
-  // "Artist – Title" if known and recent, else null
+  // "Artist - Title" if known and recent, else null
   @Nullable
   public static String get(@Nullable StationCatalog.Entry entry) {
     if (entry == null) {
@@ -231,7 +231,7 @@ public final class NowPlayingFeeds {
     if ((title == null) || (artist == null) || isFiltered(entry, title, artist)) {
       return null;
     }
-    return artist + " – " + title;
+    return artist + " - " + title;
   }
 
   // Words of the station database marking non-music items, and the station's own name
