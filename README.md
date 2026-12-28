@@ -51,7 +51,9 @@ Internet radio for Android that remembers what you heard. Pick a station, follow
 
 Download the latest APK from the [Releases page](https://github.com/damsmcfly/radioscrobble/releases/latest) and open it on your phone. Android may ask you to allow installing apps from your browser or file manager.
 
-**Staying up to date**
+To build it yourself: `./gradlew assembleOpenDebug`
+
+## Staying up to date
 
 radioscrobble checks for a new release once a day and tells you when one is out. You can turn this off in Settings, or check yourself from the About page.
 
@@ -64,8 +66,6 @@ To get updates installed for you, use [Obtainium](https://github.com/ImranR98/Ob
 Obtainium will then install each new release as it comes out.
 
 If you already installed radioscrobble from an APK, Obtainium updates it in place, and your stations and settings are kept.
-
-To build it yourself: `./gradlew assembleOpenDebug`
 
 ## Credits
 
