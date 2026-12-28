@@ -16,8 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Get the previous report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Gives the date each station started failing
+          gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq '.[] | select(.title == "Station health report") | .body' > previous.md || true
+
       - name: Try every stream
-        run: python3 .github/scripts/station_health.py app/src/main/assets/stations/js report.md
+        run: python3 .github/scripts/station_health.py app/src/main/assets/stations/js report.md previous.md
 
       - name: Update the report issue
         env:
