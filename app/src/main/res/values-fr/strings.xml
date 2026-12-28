@@ -282,4 +282,5 @@
     <string name="update_skip">Ignorer cette version</string>
     <string name="update_up_to_date">Vous avez la dernière version</string>
     <string name="update_check_failed">Impossible de vérifier les mises à jour</string>
+    <string name="station_not_answering">Cette station ne répond pas. Elle est peut-être hors service, ou indisponible dans votre pays.</string>
 </resources>

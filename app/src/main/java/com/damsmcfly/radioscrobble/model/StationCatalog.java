@@ -184,6 +184,18 @@ public final class StationCatalog {
         if (!toAdd.isEmpty()) {
           radios.addAll(toAdd);
         }
+        // Hidden since installed: taken off the list, but not marked as removed by the user, so they come back if shown again
+        for (final Radio radio : new ArrayList<>(radios)) {
+          final String id = radio.getCatalogId();
+          if ((id != null) && catalog.hidden.contains(id)) {
+            radios.remove(radio);
+            if (!removed.contains(id)) {
+              final Set<String> nowRemoved = getRemoved(appContext);
+              nowRemoved.remove(id);
+              getPreferences(appContext).edit().putStringSet(KEY_REMOVED, nowRemoved).apply();
+            }
+          }
+        }
         isSyncing = false;
         new ArrayList<>(SYNC_LISTENERS).forEach(Runnable::run);
       });
@@ -423,7 +435,25 @@ public final class StationCatalog {
     }
   }
 
+  // Built-in stations not shown (assets/stations/corrections.json)
+  private final Set<String> hidden = new HashSet<>();
+
+  private void loadCorrections(@NonNull Context context) {
+    try {
+      final org.json.JSONArray array = new org.json.JSONObject(read(context.getAssets().open(BUILT_IN_ROOT + "/corrections.json")))
+        .optJSONArray("hidden");
+      for (int i = 0; (array != null) && (i < array.length()); i++) {
+        hidden.add(array.getString(i));
+      }
+    } catch (Exception exception) {
+      Log.w(LOG_TAG, "Corrections not read", exception);
+    }
+  }
+
   private void load(@NonNull Context context, boolean isCustom) {
+    if (!isCustom) {
+      loadCorrections(context);
+    }
     final InputStream listStream = open(context, isCustom, "js/stations.js");
     if (listStream == null) {
       return;
@@ -431,7 +461,7 @@ public final class StationCatalog {
     try {
       final Map<String, Object> list = JsLiteralParser.parseAssignedObject(read(listStream));
       for (final Map.Entry<String, Object> item : list.entrySet()) {
-        if (!(item.getValue() instanceof Map)) {
+        if (!(item.getValue() instanceof Map) || (!isCustom && hidden.contains(item.getKey()))) {
           continue;
         }
         //noinspection unchecked

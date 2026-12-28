@@ -154,12 +154,14 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     @Override
     public void onPlaybackStateChanged(int playbackState) {
       updatePlayButton();
+      watchStart();
     }
 
     @Override
     public void onIsPlayingChanged(boolean isPlaying) {
       updatePlayButton();
       updateNowPlaying();
+      watchStart();
     }
 
     @Override
@@ -169,7 +171,11 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
 
     @Override
     public void onMediaItemTransition(@Nullable MediaItem mediaItem, int reason) {
+      // New station: its start is watched again
+      hasPlayedSinceStart = false;
+      cancelStartTimeout();
       onNewCurrentRadio();
+      watchStart();
     }
 
     // Manage dynamic data
@@ -182,6 +188,20 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
         // User help for first valid information after a few time
         informationPressUserHint.show();
       }
+    }
+  };
+  // A station that never starts: given up after a while instead of spinning forever
+  private static final long START_TIMEOUT_MS = 20000;
+  private boolean hasPlayedSinceStart = false;
+  private boolean isStartTimeoutPending = false;
+  private final Runnable startTimeout = () -> {
+    isStartTimeoutPending = false;
+    // The alarm retries on its own, with its backup sound
+    if ((mediaController != null) && !mediaController.isPlaying() &&
+      (mediaController.getPlaybackState() == Player.STATE_BUFFERING) &&
+      !Boolean.TRUE.equals(com.damsmcfly.radioscrobble.service.AlarmService.isRinging().getValue())) {
+      mediaController.stop();
+      mainActivity.tell(R.string.station_not_answering);
     }
   };
   // Title sent in the stream; the station's web track stands in when empty
@@ -326,6 +346,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
   // Handles services.
   void onActivityDestroy() {
     HANDLER.removeCallbacks(webTrackRefresher);
+    cancelStartTimeout();
     // Disconnect radios to other components
     Radios.getInstance().removeListener(radiosListener);
     // Disconnect controller
@@ -486,6 +507,30 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
         }
     }
     previousPlaybackState = playbackState;
+  }
+
+  // Only the first start of a station is watched: a stream that played and is buffering again may recover
+  private void watchStart() {
+    if (mediaController == null) {
+      return;
+    }
+    final int playbackState = mediaController.getPlaybackState();
+    if (mediaController.isPlaying()) {
+      hasPlayedSinceStart = true;
+      cancelStartTimeout();
+    } else if ((playbackState == Player.STATE_IDLE) || (playbackState == Player.STATE_ENDED)) {
+      hasPlayedSinceStart = false;
+      cancelStartTimeout();
+    } else if ((playbackState == Player.STATE_BUFFERING) && !hasPlayedSinceStart &&
+      mediaController.getPlayWhenReady() && !isStartTimeoutPending) {
+      isStartTimeoutPending = true;
+      HANDLER.postDelayed(startTimeout, START_TIMEOUT_MS);
+    }
+  }
+
+  private void cancelStartTimeout() {
+    isStartTimeoutPending = false;
+    HANDLER.removeCallbacks(startTimeout);
   }
 
   private void requestWebTrack() {

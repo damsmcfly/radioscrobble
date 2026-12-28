@@ -167,4 +167,5 @@
     <string name="update_skip">跳过此版本</string>
     <string name="update_up_to_date">已是最新版本</string>
     <string name="update_check_failed">无法检查更新</string>
+    <string name="station_not_answering">该电台无响应。可能已停播，或在您所在的国家/地区不可用。</string>
 </resources>

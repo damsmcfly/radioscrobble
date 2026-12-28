@@ -1,0 +1,4 @@
+{
+  "_comment": "radioscrobble's own fixes on top of the Scrobblerad.io station files, which stay untouched. hidden: built-in stations not shown (stream dead everywhere); the weekly health check says when one works again.",
+  "hidden": ["cjiq", "d2relax", "easternalt", "radiowestern", "skylab"]
+}
