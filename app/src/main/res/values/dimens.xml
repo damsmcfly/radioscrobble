@@ -9,7 +9,7 @@
          The outer part keeps letters clear of edge gesture zones (system or other apps). -->
     <dimen name="section_index_width">40dp</dimen>
     <dimen name="section_index_letters_width">28dp</dimen>
-    <dimen name="tile_size">92dp</dimen>
+    <dimen name="tile_size">110dp</dimen>
     <dimen name="row_height">60dp</dimen>
     <dimen name="text_tile_size">50sp</dimen>
     <dimen name="pay_button_size">80dp</dimen>

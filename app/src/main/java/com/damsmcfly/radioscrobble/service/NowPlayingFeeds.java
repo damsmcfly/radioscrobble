@@ -167,6 +167,19 @@ public final class NowPlayingFeeds {
     return ((apiUrl != null) && (string(feed.get("song")) != null)) ? apiUrl : null;
   }
 
+  // UTF-8 when valid (whatever the header says), else Windows-1252: some feeds mislabel or mix them
+  @NonNull
+  private static String decode(@NonNull byte[] bytes) {
+    try {
+      return java.nio.charset.StandardCharsets.UTF_8.newDecoder()
+        .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+        .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+        .decode(java.nio.ByteBuffer.wrap(bytes)).toString();
+    } catch (java.nio.charset.CharacterCodingException characterCodingException) {
+      return new String(bytes, java.nio.charset.Charset.forName("windows-1252"));
+    }
+  }
+
   @Nullable
   private static String fetch(@NonNull StationCatalog.Entry entry) throws Exception {
     final String url = getUrl(entry);
@@ -179,7 +192,7 @@ public final class NowPlayingFeeds {
       if (!response.isSuccessful() || (responseBody == null)) {
         return null;
       }
-      body = responseBody.string();
+      body = decode(responseBody.bytes());
     }
     final Map<String, Object> feed = entry.feed;
     String title;
@@ -316,7 +329,9 @@ public final class NowPlayingFeeds {
     if (text == null) {
       return null;
     }
-    final String cleaned = Jsoup.parse(text).text().replace('\u00A0', ' ').replaceAll("\\s+", " ").trim();
+    // Accents sent as a letter plus a separate mark ("e" + "´") joined into one character
+    final String cleaned = java.text.Normalizer.normalize(Jsoup.parse(text).text(), java.text.Normalizer.Form.NFC)
+      .replace('\u00A0', ' ').replaceAll("\\s+", " ").trim();
     return cleaned.isEmpty() ? null : cleaned;
   }
 
