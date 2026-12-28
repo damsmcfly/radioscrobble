@@ -310,7 +310,8 @@ public class AlarmService extends Service {
     @NonNull Context context, @NonNull String channelId, @NonNull Calendar nextAlarm, @Nullable String radioName) {
     final String time = DateFormat.getInstanceForSkeleton("EEEEHHmm").format(nextAlarm.getTime());
     return new NotificationCompat.Builder(context, channelId)
-      .setSmallIcon(R.drawable.ic_mic_white_24dp)
+      .setSmallIcon(R.drawable.ic_notification)
+      .setColor(ContextCompat.getColor(context, R.color.brand_red))
       .setContentTitle(context.getString(R.string.alarm_title))
       .setContentText((radioName == null) ? time : (time + " / " + radioName))
       .addAction(R.drawable.ic_stop_white_24dp, context.getString(android.R.string.cancel), getCancelPendingIntent(context))
@@ -509,7 +510,8 @@ public class AlarmService extends Service {
     if (snoozeTime != 0) {
       final String time = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(snoozeTime));
       return new NotificationCompat.Builder(this, channelId)
-        .setSmallIcon(R.drawable.ic_mic_white_24dp)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setColor(ContextCompat.getColor(this, R.color.brand_red))
         .setContentTitle(getString(R.string.alarm_title))
         .setContentText(getString(R.string.alarm_snoozed_until, time))
         .addAction(R.drawable.ic_stop_white_24dp, getString(R.string.alarm_dismiss), getServicePendingIntent(ACTION_DISMISS, 5))
