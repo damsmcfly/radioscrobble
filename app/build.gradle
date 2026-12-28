@@ -10,8 +10,8 @@ android {
         applicationId = 'com.damsmcfly.radioscrobble'
         minSdk = 26
         targetSdk = 37
-        versionCode = 302040
-        versionName = '1.01.00'
+        versionCode = 302041
+        versionName = '1.02.00'
     }
 
     // Release key: given by the build machine (GitHub secrets), never stored in the repository
