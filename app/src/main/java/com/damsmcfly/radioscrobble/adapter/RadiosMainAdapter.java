@@ -253,6 +253,11 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
     notifyItemChanged();
   }
 
+  // Stream title changed: only the station being listened to can show it
+  public void onStreamChanged() {
+    notifyItemChanged();
+  }
+
   private void notifyItemChanged() {
     if (currentRadio != null) {
       notifyItemChanged(indexOf(currentRadio));
@@ -374,7 +379,7 @@ public class RadiosMainAdapter extends RadiosDisplayAdapter<RadiosMainAdapter.Vi
       ((android.widget.FrameLayout.LayoutParams) nowPlaying.getLayoutParams()).bottomMargin = verticalPadding;
       nowPlaying.setMaxWidth(tileWidth - Math.round(16 * density));
       StationRow.bindNowPlaying(nowPlaying,
-        isTile ? NowPlayingFeeds.get(StationCatalog.get(context).getEntry(radio.getCatalogId())) : null, isCurrent);
+        isTile ? NowPlayingFeeds.getShown(radio, StationCatalog.get(context).getEntry(radio.getCatalogId())) : null, isCurrent);
     }
 
 

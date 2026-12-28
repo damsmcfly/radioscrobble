@@ -119,6 +119,11 @@ public class MainFragment extends MainActivityFragment {
   };
   private final Runnable nowPlayingAfterScroll = this::requestNowPlaying;
   private static final long NOW_PLAYING_RETRY_MS = 500;
+  private final Runnable streamListener = () -> {
+    if (radiosMainAdapter != null) {
+      radiosMainAdapter.onStreamChanged();
+    }
+  };
 
   // Soon, once (list changed, scrolling stopped...)
   private void scheduleNowPlaying(long delay) {
@@ -166,6 +171,7 @@ public class MainFragment extends MainActivityFragment {
     super.onPause();
     // Nothing fetched while the list isn't shown
     nowPlayingHandler.removeCallbacksAndMessages(null);
+    NowPlayingFeeds.removeStreamListener(streamListener);
     final androidx.core.widget.NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
     if (nestedScrollView != null) {
       nestedScrollView.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener) null);
@@ -189,6 +195,10 @@ public class MainFragment extends MainActivityFragment {
     // What's playing: now (after layout), every minute, and once scrolling stops
     nowPlayingHandler.removeCallbacksAndMessages(null);
     nowPlayingHandler.postDelayed(nowPlayingRefresher, 500);
+    // Stream title of the station being played, on its pill
+    NowPlayingFeeds.removeStreamListener(streamListener);
+    NowPlayingFeeds.addStreamListener(streamListener);
+    streamListener.run();
     final androidx.core.widget.NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
     if (nestedScrollView != null) {
       nestedScrollView.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> {

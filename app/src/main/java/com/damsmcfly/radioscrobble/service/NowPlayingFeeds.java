@@ -94,6 +94,51 @@ public final class NowPlayingFeeds {
     return ((result == null) || (System.currentTimeMillis() - result.time > SHOWN_MS)) ? null : result.track;
   }
 
+  // Stream title of the station being listened to, standing in for its web track when there is none
+  @Nullable
+  private static volatile String streamRadioId = null;
+  @NonNull
+  private static volatile String streamTitle = "";
+  private static final java.util.List<Runnable> STREAM_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+  // Main thread. radioId null: nothing being listened to.
+  public static void setStream(@Nullable String radioId, @Nullable String title) {
+    final String newTitle = (radioId == null) ? "" : format(title);
+    if (!equals(radioId, streamRadioId) || !newTitle.equals(streamTitle)) {
+      streamRadioId = radioId;
+      streamTitle = newTitle;
+      STREAM_LISTENERS.forEach(Runnable::run);
+    }
+  }
+
+  public static void addStreamListener(@NonNull Runnable listener) {
+    STREAM_LISTENERS.add(listener);
+  }
+
+  public static void removeStreamListener(@NonNull Runnable listener) {
+    STREAM_LISTENERS.remove(listener);
+  }
+
+  // What the pill shows: the web track, else the stream title if this station is the one being listened to
+  @Nullable
+  public static String getShown(@NonNull com.damsmcfly.radioscrobble.model.Radio radio, @Nullable StationCatalog.Entry entry) {
+    final String track = get(entry);
+    if (track != null) {
+      return track;
+    }
+    return (radio.getId().equals(streamRadioId) && !streamTitle.isEmpty()) ? streamTitle : null;
+  }
+
+  // "Artist - Title" when the text splits that way, else as sent
+  @NonNull
+  public static String format(@Nullable String information) {
+    if (information == null) {
+      return "";
+    }
+    final String[] parts = com.damsmcfly.radioscrobble.service.Scrobbler.split(information);
+    return (parts == null) ? information.trim() : (parts[0] + " - " + parts[1]);
+  }
+
   public static boolean hasFeed(@NonNull StationCatalog.Entry entry) {
     return getUrl(entry) != null;
   }

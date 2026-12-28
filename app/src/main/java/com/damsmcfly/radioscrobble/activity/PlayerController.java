@@ -23,6 +23,9 @@
 
 package com.damsmcfly.radioscrobble.activity;
 
+import java.util.Collections;
+import com.damsmcfly.radioscrobble.model.StationCatalog;
+import com.damsmcfly.radioscrobble.service.NowPlayingFeeds;
 import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -156,6 +159,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     @Override
     public void onIsPlayingChanged(boolean isPlaying) {
       updatePlayButton();
+      updateNowPlaying();
     }
 
     @Override
@@ -172,12 +176,25 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     @Override
     public void onMediaMetadataChanged(@NonNull MediaMetadata mediaMetadata) {
       final CharSequence displayTitle = mediaMetadata.displayTitle;
-      playedRadioInformationTextView.setText((displayTitle == null) ? "" : displayTitle);
-      nowPlayingCard.setInformation(displayTitle);
+      streamTitle = (displayTitle == null) ? "" : displayTitle.toString().trim();
+      updateNowPlaying();
       if ((displayTitle != null) && !displayTitle.toString().isEmpty()) {
         // User help for first valid information after a few time
         informationPressUserHint.show();
       }
+    }
+  };
+  // Title sent in the stream; the station's web track stands in when empty
+  @NonNull
+  private String streamTitle = "";
+  @Nullable
+  private Radio streamRadio = null;
+  private static final long WEB_TRACK_REFRESH_MS = 60000;
+  private final Runnable webTrackRefresher = new Runnable() {
+    @Override
+    public void run() {
+      requestWebTrack();
+      HANDLER.postDelayed(this, WEB_TRACK_REFRESH_MS);
     }
   };
   @Nullable
@@ -308,6 +325,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
   // Must be called on activity destroy.
   // Handles services.
   void onActivityDestroy() {
+    HANDLER.removeCallbacks(webTrackRefresher);
     // Disconnect radios to other components
     Radios.getInstance().removeListener(radiosListener);
     // Disconnect controller
@@ -470,10 +488,46 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     previousPlaybackState = playbackState;
   }
 
+  private void requestWebTrack() {
+    final Radio radio = getCurrentRadio();
+    final StationCatalog.Entry entry = (radio == null) ? null : StationCatalog.get(mainActivity).getEntry(radio.getCatalogId());
+    if (entry != null) {
+      NowPlayingFeeds.request(Collections.singleton(entry), ids -> updateNowPlaying());
+    }
+  }
+
+  // Bar and card: stream title, else the web track. Pill: the stream title, for the station being played.
+  private void updateNowPlaying() {
+    final Radio radio = getCurrentRadio();
+    final boolean isPlaying = (mediaController != null) && mediaController.isPlaying();
+    String shown = streamTitle;
+    if (shown.isEmpty() && (radio != null)) {
+      final String track = NowPlayingFeeds.get(StationCatalog.get(mainActivity).getEntry(radio.getCatalogId()));
+      if (track != null) {
+        shown = track;
+      }
+    }
+    playedRadioInformationTextView.setText(shown);
+    nowPlayingCard.setInformation(shown);
+    NowPlayingFeeds.setStream(((radio == null) || !isPlaying) ? null : radio.getId(), streamTitle);
+    // Web track kept fresh while playing
+    HANDLER.removeCallbacks(webTrackRefresher);
+    if (isPlaying && (radio != null)) {
+      HANDLER.postDelayed(webTrackRefresher, WEB_TRACK_REFRESH_MS);
+    }
+  }
+
   // true if valid radio, false otherwise
   private boolean onNewCurrentRadio() {
     final Radio radio = getCurrentRadio();
     nowPlayingCard.setRadio(radio);
+    // New station: previous stream title dropped, its web track asked for at once
+    if (radio != streamRadio) {
+      streamRadio = radio;
+      streamTitle = "";
+    }
+    requestWebTrack();
+    updateNowPlaying();
     // Manage radio description
     final boolean isVisible = (radio != null);
     // Bar is hidden until a radio has been selected

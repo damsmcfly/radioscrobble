@@ -60,7 +60,7 @@ public final class StationRow {
     nameTextView.setTextColor(UiUtils.getThemeAttributeColor(itemView.getContext(),
       isPlaying ? R.attr.appAccent : android.R.attr.textColorPrimary));
     // What's playing, when the station has a now-playing feed
-    bindNowPlaying(itemView.findViewById(R.id.row_station_now_playing), NowPlayingFeeds.get(entry), false);
+    bindNowPlaying(itemView.findViewById(R.id.row_station_now_playing), NowPlayingFeeds.getShown(radio, entry), false);
     setText(itemView.findViewById(R.id.row_station_location), (entry == null) ? null : entry.location);
     setText(itemView.findViewById(R.id.row_station_tags), (entry == null) ? null : entry.getTagsLabel());
   }
