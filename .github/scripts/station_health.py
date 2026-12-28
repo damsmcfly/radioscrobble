@@ -2,6 +2,7 @@
 """Tries every built-in stream the app shows; writes a Markdown report of the ones that keep failing.
 
 Usage: station_health.py <stations/js dir> <report.md> [previous report.md]
+       station_health.py --try <url> [<url>...]   (one try each, results printed)
 The previous report (if any) gives the date each station started failing.
 Exit code 0 always; the report is empty when every stream works.
 """
@@ -29,7 +30,7 @@ INDEX_KEY = re.compile(r'^( +)"?(\w+)"?\s*:\s*\{', re.MULTILINE)
 NAME = re.compile(r'stationName\s*:\s*"([^"]+)"')
 STATE = re.compile(r"<!-- state (\{.*?\}) -->")
 # Refuse servers but play on a phone: not checked
-PHONE_OK = {"cfrc": "CFRC", "ckuw": "CKUW"}
+PHONE_OK = {"cfny": "102.1 The Edge", "cfrc": "CFRC", "ckuw": "CKUW"}
 PLAYLIST_TYPES = ("mpegurl", "scpls", "x-mpegurl")
 HTTP_REASONS = {
     400: "Request rejected (HTTP 400)",
@@ -173,6 +174,10 @@ def check(station):
 
 
 def main():
+    if sys.argv[1] == "--try":
+        for url in sys.argv[2:]:
+            print("%s\n    %s" % (url, try_once(url) or "OK: audio comes back"))
+        return
     js_directory, report_path = sys.argv[1], sys.argv[2]
     previous = {}
     if (len(sys.argv) > 3) and os.path.exists(sys.argv[3]):
