@@ -48,12 +48,17 @@
         style="@style/SettingsSection"
         android:text="@string/alarm_heading_time" />
 
-    <TimePicker
-        android:id="@+id/timePicker"
+    <!-- Tap to change: opens the clock dial -->
+    <TextView
+        android:id="@+id/alarm_time_text_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:timePickerMode="spinner" />
+        android:background="?attr/selectableItemBackground"
+        android:fontFamily="sans-serif-light"
+        android:paddingHorizontal="16dp"
+        android:textColor="?attr/appAccent"
+        android:textSize="56sp" />
 
     <!-- Days (labels set in code, in locale order) -->
     <TextView

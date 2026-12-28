@@ -50,7 +50,6 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.TimePicker;
 import com.damsmcfly.radioscrobble.adapter.UiUtils;
 import java.util.Locale;
 import java.util.Calendar;
@@ -71,7 +70,10 @@ class AlarmController {
   @NonNull
   private final MainActivity mainActivity;
   @NonNull
-  private final TimePicker timePicker;
+  // Alarm time, shown in big; tapped, it opens the clock dial
+  private final TextView timeTextView;
+  private int hour;
+  private int minute;
   private final TextView nextAlarmTextView;
   private final android.widget.RadioGroup snoozeRadioGroup;
   private static final int[] SNOOZE_MINUTES = {5, 10, 15};
@@ -123,8 +125,6 @@ class AlarmController {
   private final Page page;
   @NonNull
   private final UserHint batteryOptimisationUserHint;
-  @NonNull
-  private final TimePicker.OnTimeChangedListener timePickerOnTimeChangedListener;
   private static final Handler HANDLER = new Handler(Looper.getMainLooper());
   private static final long SERVICE_WAIT_MS = 3000;
   private boolean isLaunchPending = false;
@@ -162,14 +162,28 @@ class AlarmController {
     // Build alert dialogs
     batteryOptimisationUserHint = new UserHint(mainActivity, R.string.key_battery_optimization_press_got_it, R.string.battery_optimization);
     final View view = LayoutInflater.from(mainActivity).inflate(R.layout.view_alarm, null);
-    timePicker = view.findViewById(R.id.timePicker);
+    timeTextView = view.findViewById(R.id.alarm_time_text_view);
+    timeTextView.setOnClickListener(v -> new android.app.TimePickerDialog(
+      mainActivity,
+      (dialog, newHour, newMinute) -> {
+        hour = newHour;
+        minute = newMinute;
+        showTime();
+        // Running alarm follows time changes
+        if (onOffButton.isChecked()) {
+          setAlarm();
+        }
+        updateNextAlarm();
+      },
+      hour,
+      minute,
+      android.text.format.DateFormat.is24HourFormat(mainActivity)).show());
     nextAlarmTextView = view.findViewById(R.id.next_alarm_text_view);
     snoozeRadioGroup = view.findViewById(R.id.snooze_radio_group);
     for (int i = 0; i < SNOOZE_BUTTONS.length; i++) {
       ((android.widget.RadioButton) view.findViewById(SNOOZE_BUTTONS[i])).setText(
         mainActivity.getString(R.string.alarm_in_minutes, SNOOZE_MINUTES[i]));
     }
-    timePicker.setIs24HourView(true);
     onOffButton = view.findViewById(R.id.on_off_button);
     // Alarm notification needs the notification permission (Android 13+)
     notificationPermissionLauncher = mainActivity.registerForActivityResult(
@@ -190,26 +204,13 @@ class AlarmController {
         // Confirmation: when it will ring
         mainActivity.tell(updateNextAlarm());
         batteryOptimisationUserHint.show();
-        // Android 14+: the ringing screen over the lock screen needs this permission
-        final android.app.NotificationManager notificationManager = mainActivity.getSystemService(android.app.NotificationManager.class);
-        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) && !notificationManager.canUseFullScreenIntent()) {
-          mainActivity.hint(mainActivity.getString(R.string.alarm_full_screen_off), R.string.action_settings, () ->
-            mainActivity.startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-              Uri.parse("package:" + mainActivity.getPackageName()))));
-        }
+        remindFullScreenPermission();
         if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) &&
           (mainActivity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
           notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
       }
     });
-    // Running alarm follows time changes
-    timePickerOnTimeChangedListener = (v, h, m) -> {
-      if (onOffButton.isChecked()) {
-        setAlarm();
-      }
-      updateNextAlarm();
-    };
     imageView = view.findViewById(R.id.imageView);
     radioSpinner = view.findViewById(R.id.alarm_radio_spinner);
     textView = view.findViewById(R.id.text_view);
@@ -301,20 +302,16 @@ class AlarmController {
     onOffButton.setChecked(alarmService.isStarted());
     // No day checked disables alarm
     onOffButton.setEnabled(isPossible && (getDays() != 0));
-    timePicker.setOnTimeChangedListener(null);
-    // Drop any uncommitted keyboard entry left from previous display
-    timePicker.clearFocus();
-    timePicker.setEnabled(isPossible);
-    final int hour = alarmService.getHour();
-    final int minute = alarmService.getMinute();
-    if ((hour >= 0) && (minute >= 0)) {
-      timePicker.setHour(hour);
-      timePicker.setMinute(minute);
-    }
-    if (isPossible) {
-      timePicker.setOnTimeChangedListener(timePickerOnTimeChangedListener);
-    }
+    timeTextView.setEnabled(isPossible);
+    // Never set: current time, as the former picker did
+    final Calendar now = Calendar.getInstance();
+    hour = (alarmService.getHour() >= 0) ? alarmService.getHour() : now.get(Calendar.HOUR_OF_DAY);
+    minute = (alarmService.getMinute() >= 0) ? alarmService.getMinute() : now.get(Calendar.MINUTE);
+    showTime();
     page.show();
+    if (onOffButton.isChecked()) {
+      remindFullScreenPermission();
+    }
     HANDLER.removeCallbacks(nextAlarmRefresher);
     nextAlarmRefresher.run();
   }
@@ -329,7 +326,7 @@ class AlarmController {
       nextAlarmTextView.setTextColor(UiUtils.getThemeAttributeColor(mainActivity, android.R.attr.textColorSecondary));
       nextAlarmTextView.setAlpha(0.6f);
     } else {
-      final Calendar next = AlarmService.getNextAlarm(timePicker.getHour(), timePicker.getMinute(), days, false);
+      final Calendar next = AlarmService.getNextAlarm(hour, minute, days, false);
       final String time = android.text.format.DateFormat.getTimeFormat(mainActivity).format(next.getTime());
       // Rounded up: "in 1 min" until it rings
       final long minutes = Math.max(1, (next.getTimeInMillis() - System.currentTimeMillis() + 59999) / 60000);
@@ -354,6 +351,24 @@ class AlarmController {
     }
     nextAlarmTextView.setText(text);
     return text;
+  }
+
+  // Android 14+: the ringing screen over the lock screen needs this permission
+  private void remindFullScreenPermission() {
+    final android.app.NotificationManager notificationManager = mainActivity.getSystemService(android.app.NotificationManager.class);
+    if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) && !notificationManager.canUseFullScreenIntent()) {
+      mainActivity.hint(mainActivity.getString(R.string.alarm_full_screen_off), R.string.action_settings, () ->
+        mainActivity.startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+          Uri.parse("package:" + mainActivity.getPackageName()))));
+    }
+  }
+
+    // Phone's 12/24-hour setting
+  private void showTime() {
+    final Calendar time = Calendar.getInstance();
+    time.set(Calendar.HOUR_OF_DAY, hour);
+    time.set(Calendar.MINUTE, minute);
+    timeTextView.setText(android.text.format.DateFormat.getTimeFormat(mainActivity).format(time.getTime()));
   }
 
   private static boolean isSameDay(@NonNull Calendar first, @NonNull Calendar second) {
@@ -404,11 +419,7 @@ class AlarmController {
       abort(R.string.alarm_not_available);
       return false;
     }
-    // Commit keyboard entry; listener detached so that alarm is not set twice
-    timePicker.setOnTimeChangedListener(null);
-    timePicker.clearFocus();
-    timePicker.setOnTimeChangedListener(timePickerOnTimeChangedListener);
-    if (alarmService.setAlarm(timePicker.getHour(), timePicker.getMinute(), getDays(), radio.getId())) {
+    if (alarmService.setAlarm(hour, minute, getDays(), radio.getId())) {
       return true;
     }
     onOffButton.setChecked(false);

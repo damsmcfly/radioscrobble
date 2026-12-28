@@ -81,6 +81,8 @@ public class AlarmService extends Service {
   private static final String LOG_TAG = AlarmService.class.getSimpleName();
   private static final Handler HANDLER = new Handler(Looper.getMainLooper());
   private static final int NOTIFICATION_ID = 10;
+  // Ringing: a notification of its own, posted at ring time (an update would not alert nor open the ringing screen)
+  private static final int RINGING_NOTIFICATION_ID = 11;
   private static final int DEFAULT_TIME = -1;
   // Set while an alarm is on: lets it be set again after a reboot or an app update
   private static final String KEY_ARMED = "alarm_armed";
@@ -244,7 +246,7 @@ public class AlarmService extends Service {
     ServiceCompat.startForeground(
       this,
       NOTIFICATION_ID,
-      isRing ? getRingingNotification() : getCurrentNotification(),
+      getCurrentNotification(),
       ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
     isStarted = true;
     if (ACTION_SNOOZE.equals(action)) {
@@ -365,7 +367,7 @@ public class AlarmService extends Service {
     releaseController();
     // Ringing notification without the backup line
     if (wasBackup && isStarted) {
-      notifyIfAllowed(getCurrentNotification());
+      refreshNotifications();
     }
   }
 
@@ -393,7 +395,7 @@ public class AlarmService extends Service {
       mediaPlayer.prepare();
       mediaPlayer.start();
       backupPlayer = mediaPlayer;
-      notifyIfAllowed(getRingingNotification());
+      refreshNotifications();
     } catch (Exception exception) {
       Log.e(LOG_TAG, "startBackupSound: internal failure", exception);
       mediaPlayer.release();
@@ -417,6 +419,7 @@ public class AlarmService extends Service {
     RINGING.setValue(true);
     HANDLER.removeCallbacks(ringingTimeout);
     HANDLER.postDelayed(ringingTimeout, RINGING_MAX_MS);
+    notifyIfAllowed(RINGING_NOTIFICATION_ID, getRingingNotification());
   }
 
   // Sound stopped, rings again after the snooze duration
@@ -432,21 +435,30 @@ public class AlarmService extends Service {
       Log.e(LOG_TAG, "snooze: internal failure", securityException);
       snoozeTime = 0;
     }
-    notifyIfAllowed(getCurrentNotification());
+    refreshNotifications();
   }
 
   private void dismiss() {
     stopAlarmSound();
     cancelSnooze();
     endRinging();
-    notifyIfAllowed(getCurrentNotification());
+    refreshNotifications();
   }
 
   private void endRinging() {
     HANDLER.removeCallbacks(ringingTimeout);
     RINGING.setValue(false);
+    NotificationManagerCompat.from(this).cancel(RINGING_NOTIFICATION_ID);
     if (isStarted) {
-      notifyIfAllowed(getCurrentNotification());
+      refreshNotifications();
+    }
+  }
+
+  // Alarm notification, and the ringing one while ringing
+  private void refreshNotifications() {
+    notifyIfAllowed(NOTIFICATION_ID, getCurrentNotification());
+    if (Boolean.TRUE.equals(RINGING.getValue())) {
+      notifyIfAllowed(RINGING_NOTIFICATION_ID, getRingingNotification());
     }
   }
 
@@ -491,12 +503,9 @@ public class AlarmService extends Service {
       PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
-  // Ringing, snoozed, or waiting for the next alarm
+  // Snoozed, or waiting for the next alarm
   @NonNull
   private Notification getCurrentNotification() {
-    if (Boolean.TRUE.equals(RINGING.getValue())) {
-      return getRingingNotification();
-    }
     if (snoozeTime != 0) {
       final String time = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(snoozeTime));
       return new NotificationCompat.Builder(this, channelId)
@@ -537,10 +546,10 @@ public class AlarmService extends Service {
       .build();
   }
 
-  private void notifyIfAllowed(@NonNull Notification notification) {
+  private void notifyIfAllowed(int id, @NonNull Notification notification) {
     if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) ||
       (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)) {
-      NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification);
+      NotificationManagerCompat.from(this).notify(id, notification);
     }
   }
 
@@ -696,6 +705,7 @@ public class AlarmService extends Service {
       cancelSnooze();
       RINGING.setValue(false);
       HANDLER.removeCallbacks(ringingTimeout);
+      NotificationManagerCompat.from(AlarmService.this).cancel(RINGING_NOTIFICATION_ID);
       releaseAlarm();
       releaseController();
       if (listener != null) {
