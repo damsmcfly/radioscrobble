@@ -118,6 +118,15 @@ public class MainFragment extends MainActivityFragment {
     }
   };
   private final Runnable nowPlayingAfterScroll = this::requestNowPlaying;
+  private static final long NOW_PLAYING_RETRY_MS = 500;
+
+  // Soon, once (list changed, scrolling stopped...)
+  private void scheduleNowPlaying(long delay) {
+    if (isResumed()) {
+      nowPlayingHandler.removeCallbacks(nowPlayingAfterScroll);
+      nowPlayingHandler.postDelayed(nowPlayingAfterScroll, delay);
+    }
+  }
 
   // Feeds of the stations on screen; only their tiles are refreshed
   private void requestNowPlaying() {
@@ -131,6 +140,11 @@ public class MainFragment extends MainActivityFragment {
       if (child.getLocalVisibleRect(rect)) {
         positions.add(radiosRecyclerView.getChildAdapterPosition(child));
       }
+    }
+    // List not loaded or laid out yet (start, Favorites switch): try again shortly
+    if (positions.isEmpty()) {
+      scheduleNowPlaying(NOW_PLAYING_RETRY_MS);
+      return;
     }
     final StationCatalog catalog = StationCatalog.get(requireContext());
     final java.util.List<StationCatalog.Entry> entries = new java.util.ArrayList<>();
@@ -178,8 +192,7 @@ public class MainFragment extends MainActivityFragment {
     final androidx.core.widget.NestedScrollView nestedScrollView = getMainActivity().findViewById(R.id.nested_scroll_view);
     if (nestedScrollView != null) {
       nestedScrollView.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> {
-        nowPlayingHandler.removeCallbacks(nowPlayingAfterScroll);
-        nowPlayingHandler.postDelayed(nowPlayingAfterScroll, NOW_PLAYING_SCROLL_DELAY_MS);
+        scheduleNowPlaying(NOW_PLAYING_SCROLL_DELAY_MS);
       });
     }
   }
@@ -258,7 +271,11 @@ public class MainFragment extends MainActivityFragment {
       getMainActivity().getPlayerController(),
       getMainActivity()::isTileLayout);
     // A-Z index of the whole list (attached in onResume)
-    radiosMainAdapter.setSectionsListener(this::updateSectionIndex);
+    // List changed (loaded, Favorites switch, stations added...): index and what's playing follow
+    radiosMainAdapter.setSectionsListener(() -> {
+      updateSectionIndex();
+      scheduleNowPlaying(NOW_PLAYING_RETRY_MS);
+    });
     // Build alert dialogs
     radioLongPressUserHint = new UserHint(getMainActivity(), R.string.key_radio_long_press_got_it, R.string.radio_long_press, 2);
     dlnaEnableUserHint = new UserHint(getMainActivity(), R.string.key_dlna_enable_got_it, R.string.dlna_enable);
@@ -329,6 +346,7 @@ public class MainFragment extends MainActivityFragment {
       // Index and its room only on the whole list
       setLayoutManager();
       updateSectionIndex();
+      scheduleNowPlaying(NOW_PLAYING_RETRY_MS);
       preferredRadiosUserHint.show();
       return true;
     } else if (id == R.id.action_upnp) {
