@@ -263,4 +263,12 @@
     <string name="alarm_in_minutes">%1$d min</string>
     <string name="alarm_in_hours">%1$d h %2$d min</string>
     <string name="alarm_in_days">%1$d j %2$d h</string>
+    <!-- Ringing alarm -->
+    <string name="alarm_ringing_label">Alarme</string>
+    <string name="alarm_snooze">Répéter</string>
+    <string name="alarm_dismiss">Arrêter</string>
+    <string name="alarm_slider_hint">Glissez à gauche pour répéter, à droite pour arrêter</string>
+    <string name="alarm_snoozed_until">Répétée jusqu\'à %1$s</string>
+    <string name="alarm_heading_snooze">Répétition</string>
+    <string name="alarm_full_screen_off">Autorisez les alarmes en plein écran pour voir l\'écran d\'alarme sur l\'écran verrouillé</string>
 </resources>

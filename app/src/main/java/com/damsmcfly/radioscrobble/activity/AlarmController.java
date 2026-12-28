@@ -73,6 +73,9 @@ class AlarmController {
   @NonNull
   private final TimePicker timePicker;
   private final TextView nextAlarmTextView;
+  private final android.widget.RadioGroup snoozeRadioGroup;
+  private static final int[] SNOOZE_MINUTES = {5, 10, 15};
+  private static final int[] SNOOZE_BUTTONS = {R.id.snooze_5_radio_button, R.id.snooze_10_radio_button, R.id.snooze_15_radio_button};
   private static final long NEXT_ALARM_REFRESH_MS = 30 * 1000L;
   // Countdown kept right while the page is shown
   private final Runnable nextAlarmRefresher = new Runnable() {
@@ -161,6 +164,11 @@ class AlarmController {
     final View view = LayoutInflater.from(mainActivity).inflate(R.layout.view_alarm, null);
     timePicker = view.findViewById(R.id.timePicker);
     nextAlarmTextView = view.findViewById(R.id.next_alarm_text_view);
+    snoozeRadioGroup = view.findViewById(R.id.snooze_radio_group);
+    for (int i = 0; i < SNOOZE_BUTTONS.length; i++) {
+      ((android.widget.RadioButton) view.findViewById(SNOOZE_BUTTONS[i])).setText(
+        mainActivity.getString(R.string.alarm_in_minutes, SNOOZE_MINUTES[i]));
+    }
     timePicker.setIs24HourView(true);
     onOffButton = view.findViewById(R.id.on_off_button);
     // Alarm notification needs the notification permission (Android 13+)
@@ -182,6 +190,13 @@ class AlarmController {
         // Confirmation: when it will ring
         mainActivity.tell(updateNextAlarm());
         batteryOptimisationUserHint.show();
+        // Android 14+: the ringing screen over the lock screen needs this permission
+        final android.app.NotificationManager notificationManager = mainActivity.getSystemService(android.app.NotificationManager.class);
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) && !notificationManager.canUseFullScreenIntent()) {
+          mainActivity.hint(mainActivity.getString(R.string.alarm_full_screen_off), R.string.action_settings, () ->
+            mainActivity.startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+              Uri.parse("package:" + mainActivity.getPackageName()))));
+        }
         if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) &&
           (mainActivity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
           notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
@@ -263,6 +278,21 @@ class AlarmController {
     imageView.setImageBitmap(isPossible ? radio.getIcon() : MainActivity.getDefaultIcon(mainActivity));
     textView.setVisibility(isPossible ? View.GONE : View.VISIBLE);
     textView.setText(R.string.no_radio_for_alarm);
+    // Snooze duration
+    snoozeRadioGroup.setOnCheckedChangeListener(null);
+    final int snoozeMinutes = alarmService.getSnoozeMinutes();
+    for (int i = 0; i < SNOOZE_MINUTES.length; i++) {
+      if (SNOOZE_MINUTES[i] == snoozeMinutes) {
+        snoozeRadioGroup.check(SNOOZE_BUTTONS[i]);
+      }
+    }
+    snoozeRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+      for (int i = 0; i < SNOOZE_BUTTONS.length; i++) {
+        if ((SNOOZE_BUTTONS[i] == checkedId) && (alarmService != null)) {
+          alarmService.setSnoozeMinutes(SNOOZE_MINUTES[i]);
+        }
+      }
+    });
     final int days = alarmService.getDays();
     for (int i = 0; i < dayButtons.length; i++) {
       dayButtons[i].setChecked((days & (1 << i)) != 0);

@@ -81,6 +81,29 @@
         <ToggleButton style="@style/DayToggleButton" />
     </LinearLayout>
 
+    <!-- Snooze duration (labels set in code) -->
+    <TextView
+        style="@style/SettingsSection"
+        android:text="@string/alarm_heading_snooze" />
+
+    <RadioGroup
+        android:id="@+id/snooze_radio_group"
+        style="@style/SegmentGroup">
+
+        <RadioButton
+            android:id="@+id/snooze_5_radio_button"
+            style="@style/SegmentButton" />
+
+        <RadioButton
+            android:id="@+id/snooze_10_radio_button"
+            style="@style/SegmentButton" />
+
+        <RadioButton
+            android:id="@+id/snooze_15_radio_button"
+            style="@style/SegmentButton" />
+
+    </RadioGroup>
+
     <!-- When it rings next (set in code) -->
     <TextView
         android:id="@+id/next_alarm_text_view"

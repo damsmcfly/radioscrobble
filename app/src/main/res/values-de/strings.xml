@@ -148,4 +148,12 @@
     <string name="alarm_in_minutes">%1$d Min.</string>
     <string name="alarm_in_hours">%1$d Std. %2$d Min.</string>
     <string name="alarm_in_days">%1$d T. %2$d Std.</string>
+    <!-- Ringing alarm -->
+    <string name="alarm_ringing_label">Wecker</string>
+    <string name="alarm_snooze">Schlummern</string>
+    <string name="alarm_dismiss">Beenden</string>
+    <string name="alarm_slider_hint">Nach links zum Schlummern, nach rechts zum Beenden</string>
+    <string name="alarm_snoozed_until">Schlummert bis %1$s</string>
+    <string name="alarm_heading_snooze">Schlummern</string>
+    <string name="alarm_full_screen_off">Erlauben Sie Vollbild-Wecker, um den Weckbildschirm auf dem Sperrbildschirm zu sehen</string>
 </resources>

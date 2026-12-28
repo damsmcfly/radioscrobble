@@ -60,6 +60,8 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.media3.common.Player;
 import androidx.media3.session.MediaController;
@@ -68,6 +70,7 @@ import androidx.media3.session.SessionToken;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.damsmcfly.radioscrobble.R;
+import com.damsmcfly.radioscrobble.activity.AlarmRingingActivity;
 import com.damsmcfly.radioscrobble.model.Radio;
 import com.damsmcfly.radioscrobble.model.Radios;
 
@@ -85,6 +88,17 @@ public class AlarmService extends Service {
   private static final String ALARM_TRIGGERED = "com.damsmcfly.radioscrobble.ALARM_TRIGGERED";
   private static final String ALARM_CANCEL = "com.damsmcfly.radioscrobble.ALARM_CANCEL";
   private static final String ALARM_STOP_BACKUP = "com.damsmcfly.radioscrobble.ALARM_STOP_BACKUP";
+  // Ringing alarm: snooze or dismiss (ringing screen and notification)
+  public static final String ACTION_SNOOZE = "com.damsmcfly.radioscrobble.ALARM_SNOOZE";
+  public static final String ACTION_DISMISS = "com.damsmcfly.radioscrobble.ALARM_DISMISS";
+  private static final String ALARM_SNOOZE_TRIGGERED = "com.damsmcfly.radioscrobble.ALARM_SNOOZE_TRIGGERED";
+  public static final String EXTRA_RADIO_ID = "radio_id";
+  public static final String EXTRA_SNOOZE_MINUTES = "snooze_minutes";
+  private static final String KEY_SNOOZE_MINUTES = "alarm_snooze_minutes";
+  public static final int DEFAULT_SNOOZE_MINUTES = 10;
+  // Ringing screen and notification end by themselves after this time
+  private static final long RINGING_MAX_MS = 10 * 60 * 1000L;
+  private static final MutableLiveData<Boolean> RINGING = new MutableLiveData<>(false);
   // Backup sound: when the station isn't playing this long after the alarm time
   private static final long BACKUP_DELAY_MS = 30 * 1000L;
   // While the backup sound plays, the station is tried again at this pace
@@ -125,6 +139,9 @@ public class AlarmService extends Service {
   private final Runnable backupCheck = this::checkStation;
   private final Runnable stationRetry = this::retryStation;
   private final Runnable backupTimeout = this::stopWaitingForStation;
+  private final Runnable ringingTimeout = this::endRinging;
+  // Snoozed alarm: when it rings again (0 if none)
+  private long snoozeTime = 0;
   @Nullable
   private ListenableFuture<MediaController> controllerFuture;
   @Nullable
@@ -136,6 +153,16 @@ public class AlarmService extends Service {
   private boolean isAndroidAutoConnected;
   @Nullable
   private CarConnection carConnection;
+
+  // True from the alarm time until snooze, dismiss or timeout
+  @NonNull
+  public static LiveData<Boolean> isRinging() {
+    return RINGING;
+  }
+
+  public static int getSnoozeMinutes(@NonNull Context context) {
+    return context.getSharedPreferences(LOG_TAG, Context.MODE_PRIVATE).getInt(KEY_SNOOZE_MINUTES, DEFAULT_SNOOZE_MINUTES);
+  }
 
   // Calendar.DAY_OF_WEEK of day at position in locale order
   public static int getDayOfWeek(int position) {
@@ -211,30 +238,34 @@ public class AlarmService extends Service {
     if (intent == null) {
       return super.onStartCommand(null, flags, startId);
     }
+    final String action = intent.getAction();
+    final boolean isRing = ALARM_TRIGGERED.equals(action) || ALARM_SNOOZE_TRIGGERED.equals(action);
     // Also refreshes notification when running alarm is changed
     ServiceCompat.startForeground(
       this,
       NOTIFICATION_ID,
-      getNotification(ALARM_TRIGGERED.equals(intent.getAction())),
+      isRing ? getRingingNotification() : getCurrentNotification(),
       ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
     isStarted = true;
+    if (ACTION_SNOOZE.equals(action)) {
+      snooze();
+      return START_STICKY;
+    } else if (ACTION_DISMISS.equals(action)) {
+      dismiss();
+      return START_STICKY;
+    } else if (ALARM_SNOOZE_TRIGGERED.equals(action)) {
+      snoozeTime = 0;
+      ring(true);
+      return START_STICKY;
+    }
     if (ALARM_CANCEL.equals(intent.getAction())) {
       binder.cancelAlarm();
       return super.onStartCommand(intent, flags, startId);
     } else if (ALARM_STOP_BACKUP.equals(intent.getAction())) {
-      stopWaitingForStation();
+      dismiss();
       return START_STICKY;
     } else if (ALARM_TRIGGERED.equals(intent.getAction())) {
-      // Backup sound if the station doesn't play soon
-      isWaitingForStation = true;
-      HANDLER.removeCallbacks(backupCheck);
-      HANDLER.postDelayed(backupCheck, BACKUP_DELAY_MS);
-      // Wake lock
-      final PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
-      final PowerManager.WakeLock wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, LOG_TAG);
-      wakeLock.acquire(10 * 60 * 1000L); // 10 min
-      // Register network callback
-      connectivityManager.registerNetworkCallback(networkRequest, networkCallback);
+      ring(false);
       // Relaunch alarm
       if (!setAlarmManagerAlarm(binder.getHour(), binder.getMinute(), binder.getDays(), true)) {
         binder.cancelAlarm();
@@ -332,9 +363,9 @@ public class AlarmService extends Service {
       backupPlayer = null;
     }
     releaseController();
-    // Back to the next alarm notification
+    // Ringing notification without the backup line
     if (wasBackup && isStarted) {
-      notifyIfAllowed(getNotification(true));
+      notifyIfAllowed(getCurrentNotification());
     }
   }
 
@@ -362,25 +393,147 @@ public class AlarmService extends Service {
       mediaPlayer.prepare();
       mediaPlayer.start();
       backupPlayer = mediaPlayer;
-      notifyIfAllowed(getBackupNotification());
+      notifyIfAllowed(getRingingNotification());
     } catch (Exception exception) {
       Log.e(LOG_TAG, "startBackupSound: internal failure", exception);
       mediaPlayer.release();
     }
   }
 
+  // Alarm time (or snooze end): station, backup sound if needed, ringing screen
+  private void ring(boolean isSnooze) {
+    Log.d(LOG_TAG, "ring: " + (isSnooze ? "after snooze" : "alarm time"));
+    // Backup sound if the station doesn't play soon
+    isWaitingForStation = true;
+    HANDLER.removeCallbacks(backupCheck);
+    HANDLER.postDelayed(backupCheck, BACKUP_DELAY_MS);
+    // Wake lock
+    final PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
+    final PowerManager.WakeLock wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, LOG_TAG);
+    wakeLock.acquire(RINGING_MAX_MS);
+    // Register network callback (once)
+    releaseConnectivityManagerCallback();
+    connectivityManager.registerNetworkCallback(networkRequest, networkCallback);
+    RINGING.setValue(true);
+    HANDLER.removeCallbacks(ringingTimeout);
+    HANDLER.postDelayed(ringingTimeout, RINGING_MAX_MS);
+  }
+
+  // Sound stopped, rings again after the snooze duration
+  private void snooze() {
+    final int minutes = getSnoozeMinutes(this);
+    stopAlarmSound();
+    endRinging();
+    snoozeTime = System.currentTimeMillis() + minutes * 60 * 1000L;
+    final PendingIntent snoozeIntent = getSnoozePendingIntent();
+    try {
+      alarmManager.setAlarmClock(new AlarmManager.AlarmClockInfo(snoozeTime, snoozeIntent), snoozeIntent);
+    } catch (SecurityException securityException) {
+      Log.e(LOG_TAG, "snooze: internal failure", securityException);
+      snoozeTime = 0;
+    }
+    notifyIfAllowed(getCurrentNotification());
+  }
+
+  private void dismiss() {
+    stopAlarmSound();
+    cancelSnooze();
+    endRinging();
+    notifyIfAllowed(getCurrentNotification());
+  }
+
+  private void endRinging() {
+    HANDLER.removeCallbacks(ringingTimeout);
+    RINGING.setValue(false);
+    if (isStarted) {
+      notifyIfAllowed(getCurrentNotification());
+    }
+  }
+
+  private void cancelSnooze() {
+    if (snoozeTime != 0) {
+      alarmManager.cancel(getSnoozePendingIntent());
+      snoozeTime = 0;
+    }
+  }
+
+  // Backup sound and station
+  private void stopAlarmSound() {
+    stopWaitingForStation();
+    final ListenableFuture<MediaController> future = new MediaController.Builder(this, sessionToken).buildAsync();
+    future.addListener(() -> {
+      try {
+        final MediaController controller = future.get();
+        controller.stop();
+        controller.release();
+      } catch (Exception exception) {
+        Log.e(LOG_TAG, "stopAlarmSound: internal failure", exception);
+        MediaController.releaseFuture(future);
+      }
+    }, HANDLER::post);
+  }
+
   @NonNull
-  private Notification getBackupNotification() {
+  private PendingIntent getSnoozePendingIntent() {
+    return PendingIntent.getBroadcast(
+      this,
+      2,
+      new Intent(this, AlarmReceiver.class).setAction(ALARM_SNOOZE_TRIGGERED),
+      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+  }
+
+  @NonNull
+  private PendingIntent getServicePendingIntent(@NonNull String action, int requestCode) {
+    return PendingIntent.getForegroundService(
+      this,
+      requestCode,
+      new Intent(action, null, this, AlarmService.class),
+      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+  }
+
+  // Ringing, snoozed, or waiting for the next alarm
+  @NonNull
+  private Notification getCurrentNotification() {
+    if (Boolean.TRUE.equals(RINGING.getValue())) {
+      return getRingingNotification();
+    }
+    if (snoozeTime != 0) {
+      final String time = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(snoozeTime));
+      return new NotificationCompat.Builder(this, channelId)
+        .setSmallIcon(R.drawable.ic_mic_white_24dp)
+        .setContentTitle(getString(R.string.alarm_title))
+        .setContentText(getString(R.string.alarm_snoozed_until, time))
+        .addAction(R.drawable.ic_stop_white_24dp, getString(R.string.alarm_dismiss), getServicePendingIntent(ACTION_DISMISS, 5))
+        .setOnlyAlertOnce(true)
+        .build();
+    }
+    return getNotification(true);
+  }
+
+  // Full screen over the lock screen; heads-up with Snooze and Dismiss when the phone is in use
+  @NonNull
+  private Notification getRingingNotification() {
+    final Radio radio = binder.getRadio();
+    final Intent ringingIntent = new Intent(this, AlarmRingingActivity.class)
+      .putExtra(EXTRA_RADIO_ID, (radio == null) ? null : radio.getId())
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+    final PendingIntent ringingPendingIntent = PendingIntent.getActivity(
+      this, 3, ringingIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    final String text = (backupPlayer != null) ? getString(R.string.alarm_backup_sound) :
+      ((radio == null) ? getString(R.string.alarm_title) : radio.getName());
     return new NotificationCompat.Builder(this, channelId)
-      .setSmallIcon(R.drawable.ic_mic_white_24dp)
+      .setSmallIcon(R.drawable.ic_alarm_white_24dp)
       .setContentTitle(getString(R.string.alarm_title))
-      .setContentText(getString(R.string.alarm_backup_sound))
+      .setContentText(text)
       .setCategory(NotificationCompat.CATEGORY_ALARM)
-      .addAction(R.drawable.ic_stop_white_24dp, getString(R.string.alarm_stop_sound), PendingIntent.getForegroundService(
-        this,
-        1,
-        new Intent(ALARM_STOP_BACKUP, null, this, AlarmService.class),
-        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+      .setPriority(NotificationCompat.PRIORITY_MAX)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .setFullScreenIntent(ringingPendingIntent, true)
+      .setContentIntent(ringingPendingIntent)
+      .addAction(R.drawable.ic_alarm_white_24dp, getString(R.string.alarm_snooze), getServicePendingIntent(ACTION_SNOOZE, 4))
+      .addAction(R.drawable.ic_stop_white_24dp, getString(R.string.alarm_dismiss), getServicePendingIntent(ACTION_DISMISS, 5))
       .build();
   }
 
@@ -449,7 +602,9 @@ public class AlarmService extends Service {
     @Override
     public void onReceive(Context context, Intent intent) {
       Log.d(LOG_TAG, "onReceive");
-      context.startForegroundService(new Intent(ALARM_TRIGGERED).setClass(context, AlarmService.class));
+      // Regular alarm, or end of a snooze
+      final String action = ALARM_SNOOZE_TRIGGERED.equals(intent.getAction()) ? ALARM_SNOOZE_TRIGGERED : ALARM_TRIGGERED;
+      context.startForegroundService(new Intent(action).setClass(context, AlarmService.class));
     }
   }
 
@@ -538,6 +693,9 @@ public class AlarmService extends Service {
       // Notification may have been posted after a reboot, without the service
       NotificationManagerCompat.from(AlarmService.this).cancel(NOTIFICATION_ID);
       stopWaitingForStation();
+      cancelSnooze();
+      RINGING.setValue(false);
+      HANDLER.removeCallbacks(ringingTimeout);
       releaseAlarm();
       releaseController();
       if (listener != null) {
@@ -563,6 +721,14 @@ public class AlarmService extends Service {
       final Radios radios = Radios.getInstance();
       final Radio radio = radios.getRadioFromId(getSharedPreferences().getString(getString(R.string.key_alarm_radio), ""));
       return (radio == null) ? radios.getLastPlayedRadio(AlarmService.this) : radio;
+    }
+
+    public int getSnoozeMinutes() {
+      return AlarmService.getSnoozeMinutes(AlarmService.this);
+    }
+
+    public void setSnoozeMinutes(int minutes) {
+      getSharedPreferences().edit().putInt(KEY_SNOOZE_MINUTES, minutes).apply();
     }
 
     public boolean isStarted() {

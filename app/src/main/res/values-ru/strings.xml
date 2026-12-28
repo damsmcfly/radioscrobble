@@ -148,4 +148,12 @@
     <string name="alarm_in_minutes">%1$d мин</string>
     <string name="alarm_in_hours">%1$d ч %2$d мин</string>
     <string name="alarm_in_days">%1$d д %2$d ч</string>
+    <!-- Ringing alarm -->
+    <string name="alarm_ringing_label">Будильник</string>
+    <string name="alarm_snooze">Отложить</string>
+    <string name="alarm_dismiss">Выключить</string>
+    <string name="alarm_slider_hint">Влево — отложить, вправо — выключить</string>
+    <string name="alarm_snoozed_until">Отложено до %1$s</string>
+    <string name="alarm_heading_snooze">Повтор сигнала</string>
+    <string name="alarm_full_screen_off">Разрешите полноэкранные будильники, чтобы видеть экран будильника на заблокированном экране</string>
 </resources>

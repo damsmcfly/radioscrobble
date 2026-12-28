@@ -285,4 +285,12 @@
     <string name="alarm_in_minutes">%1$d min</string>
     <string name="alarm_in_hours">%1$d h %2$d min</string>
     <string name="alarm_in_days">%1$d d %2$d h</string>
+    <!-- Ringing alarm -->
+    <string name="alarm_ringing_label">Alarm</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="alarm_dismiss">Dismiss</string>
+    <string name="alarm_slider_hint">Slide left to snooze, right to dismiss</string>
+    <string name="alarm_snoozed_until">Snoozed until %1$s</string>
+    <string name="alarm_heading_snooze">Snooze</string>
+    <string name="alarm_full_screen_off">Allow full-screen alarms to see the alarm screen over the lock screen</string>
 </resources>
