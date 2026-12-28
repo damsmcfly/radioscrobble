@@ -194,14 +194,17 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
   private static final long START_TIMEOUT_MS = 20000;
   private boolean hasPlayedSinceStart = false;
   private boolean isStartTimeoutPending = false;
-  private final Runnable startTimeout = () -> {
-    isStartTimeoutPending = false;
-    // The alarm retries on its own, with its backup sound
-    if ((mediaController != null) && !mediaController.isPlaying() &&
-      (mediaController.getPlaybackState() == Player.STATE_BUFFERING) &&
-      !Boolean.TRUE.equals(com.damsmcfly.radioscrobble.service.AlarmService.isRinging().getValue())) {
-      mediaController.stop();
-      mainActivity.tell(R.string.station_not_answering);
+  private final Runnable startTimeout = new Runnable() {
+    @Override
+    public void run() {
+      isStartTimeoutPending = false;
+      // The alarm retries on its own, with its backup sound
+      if ((mediaController != null) && !mediaController.isPlaying() &&
+        (mediaController.getPlaybackState() == Player.STATE_BUFFERING) &&
+        !Boolean.TRUE.equals(com.damsmcfly.radioscrobble.service.AlarmService.isRinging().getValue())) {
+        mediaController.stop();
+        mainActivity.tell(R.string.station_not_answering);
+      }
     }
   };
   // Title sent in the stream; the station's web track stands in when empty
