@@ -1,4 +1,20 @@
 {
-  "_comment": "radioscrobble's own fixes on top of the Scrobblerad.io station files, which stay untouched. hidden: built-in stations not shown (stream dead everywhere); the weekly health check says when one works again.",
-  "hidden": ["cjiq", "d2relax", "easternalt", "radiowestern", "skylab"]
+  "_comment": "radioscrobble's own fixes on top of the Scrobblerad.io station files, which stay untouched. hidden: built-in stations not shown (stream dead everywhere); the weekly health check says when one works again. fields: replace fields of a built-in station (stations already in the list follow a new streamUrl, unless the user changed it). added: stations missing from the index, same fields as the station files plus stationName and tags.",
+  "hidden": ["cjiq", "d2relax", "easternalt", "radiowestern"],
+  "fields": {
+    "skylab": {
+      "streamUrl": "https://stream.radiostudio24.com/listen/rs24_55/radio.mp3",
+      "location": "West Midlands, UK 🇬🇧"
+    }
+  },
+  "added": {
+    "ckdu": {
+      "stationName": "CKDU 88.1",
+      "tags": ["ca", "college", "community"],
+      "location": "Halifax, NS 🇨🇦",
+      "webUrl": "https://ckdu.ca/",
+      "streamUrl": "https://archive1.ckdu.ca:9750/ckdu_1_on_air_high.mp3",
+      "timezone": "America/Halifax"
+    }
+  }
 }

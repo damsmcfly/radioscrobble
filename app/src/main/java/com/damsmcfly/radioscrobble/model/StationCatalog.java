@@ -184,6 +184,19 @@ public final class StationCatalog {
         if (!toAdd.isEmpty()) {
           radios.addAll(toAdd);
         }
+        // New stream from corrections.json: followed, unless the user changed it
+        for (final Radio radio : new ArrayList<>(radios)) {
+          final Entry entry = (radio.getCatalogId() == null) ? null : catalog.getEntry(radio.getCatalogId());
+          if ((entry != null) && (entry.replacedStreamUrl != null) && (entry.streamUrl != null) &&
+            entry.replacedStreamUrl.equals(radio.getURL().toString())) {
+            try {
+              radio.setURL(new URL(entry.streamUrl));
+              radios.modify(radio);
+            } catch (Exception exception) {
+              Log.w(LOG_TAG, "sync: stream not updated: " + entry.id, exception);
+            }
+          }
+        }
         // Hidden since installed: taken off the list, but not marked as removed by the user, so they come back if shown again
         for (final Radio radio : new ArrayList<>(radios)) {
           final String id = radio.getCatalogId();
@@ -438,15 +451,47 @@ public final class StationCatalog {
   // Built-in stations not shown (assets/stations/corrections.json)
   private final Set<String> hidden = new HashSet<>();
 
+  // Fields replaced on built-in stations, and stations missing from the index
+  private final Map<String, Map<String, Object>> correctedFields = new HashMap<>();
+  private final Map<String, Map<String, Object>> added = new HashMap<>();
+
   private void loadCorrections(@NonNull Context context) {
     try {
-      final org.json.JSONArray array = new org.json.JSONObject(read(context.getAssets().open(BUILT_IN_ROOT + "/corrections.json")))
-        .optJSONArray("hidden");
+      final org.json.JSONObject corrections = new org.json.JSONObject(read(context.getAssets().open(BUILT_IN_ROOT + "/corrections.json")));
+      final org.json.JSONArray array = corrections.optJSONArray("hidden");
       for (int i = 0; (array != null) && (i < array.length()); i++) {
         hidden.add(array.getString(i));
       }
+      readStations(corrections.optJSONObject("fields"), correctedFields);
+      readStations(corrections.optJSONObject("added"), added);
     } catch (Exception exception) {
       Log.w(LOG_TAG, "Corrections not read", exception);
+    }
+  }
+
+  private static void readStations(@Nullable org.json.JSONObject json, @NonNull Map<String, Map<String, Object>> stations)
+    throws org.json.JSONException {
+    if (json == null) {
+      return;
+    }
+    for (final java.util.Iterator<String> ids = json.keys(); ids.hasNext(); ) {
+      final String id = ids.next();
+      final org.json.JSONObject station = json.getJSONObject(id);
+      final Map<String, Object> fields = new HashMap<>();
+      for (final java.util.Iterator<String> keys = station.keys(); keys.hasNext(); ) {
+        final String key = keys.next();
+        final Object value = station.get(key);
+        if (value instanceof org.json.JSONArray) {
+          final List<Object> list = new ArrayList<>();
+          for (int i = 0; i < ((org.json.JSONArray) value).length(); i++) {
+            list.add(((org.json.JSONArray) value).get(i));
+          }
+          fields.put(key, list);
+        } else {
+          fields.put(key, value);
+        }
+      }
+      stations.put(id, fields);
     }
   }
 
@@ -481,6 +526,14 @@ public final class StationCatalog {
       }
     } catch (Exception exception) {
       Log.w(LOG_TAG, "Station list not read (custom: " + isCustom + ")", exception);
+    }
+    // Stations of our own, missing from the index
+    if (!isCustom) {
+      for (final Map.Entry<String, Map<String, Object>> station : added.entrySet()) {
+        if (!entries.containsKey(station.getKey())) {
+          addEntry(station.getKey(), station.getValue(), station.getValue(), null, false);
+        }
+      }
     }
   }
 
@@ -523,6 +576,15 @@ public final class StationCatalog {
     if ((child != null) && (data.get(child) instanceof Map)) {
       //noinspection unchecked
       fields.putAll((Map<String, Object>) data.get(child));
+    }
+    // Our corrections over the station file; the replaced stream kept to update lists holding it
+    final Map<String, Object> corrected = isCustom ? null : correctedFields.get(id);
+    if (corrected != null) {
+      final String originalStreamUrl = string(fields.get("streamUrl"));
+      fields.putAll(corrected);
+      if ((originalStreamUrl != null) && !originalStreamUrl.equals(string(fields.get("streamUrl")))) {
+        entry.replacedStreamUrl = originalStreamUrl;
+      }
     }
     entry.streamUrl = string(fields.get("streamUrl"));
     entry.webUrl = string(fields.get("webUrl"));
@@ -568,6 +630,9 @@ public final class StationCatalog {
     public final String name;
     public final boolean isCustom;
     public final List<String> tags = new ArrayList<>();
+    // Stream of the station file, replaced by corrections.json
+    @Nullable
+    String replacedStreamUrl = null;
     public final List<String> formats = new ArrayList<>();
     public final List<String> genres = new ArrayList<>();
     @Nullable

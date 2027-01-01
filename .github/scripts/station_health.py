@@ -82,6 +82,14 @@ def stations(js_directory):
             key = file if (file, file) in names else (keys[-1] if keys else file)
             if (file, key) in names:
                 result.append((file, key, names[(file, key)], match.group(1)))
+    # Our corrections: replaced streams, stations missing from the index
+    with open(os.path.join(js_directory, "..", "corrections.json"), encoding="utf-8") as file:
+        corrections = json.load(file)
+    fields = corrections.get("fields", {})
+    result = [(file, key, name, fields.get(file if key == file else "%s.%s" % (file, key), {}).get("streamUrl", url))
+              for file, key, name, url in result]
+    for station_id, station in sorted(corrections.get("added", {}).items()):
+        result.append((station_id, station_id, station["stationName"], station["streamUrl"]))
     return result
 
 
