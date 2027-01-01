@@ -168,4 +168,10 @@
     <string name="update_up_to_date">У вас последняя версия</string>
     <string name="update_check_failed">Не удалось проверить обновления</string>
     <string name="station_not_answering">Станция не отвечает. Возможно, она не работает или недоступна в вашей стране.</string>
+    <!-- Removed built-in stations -->
+    <string name="restore_removed">Восстановить удалённые станции…</string>
+    <string name="restore_removed_title">Удалённые станции</string>
+    <string name="restore_action">Восстановить</string>
+    <string name="no_removed_stations">Нет удалённых станций</string>
+    <string name="stations_restored">Станции восстановлены</string>
 </resources>

@@ -168,4 +168,10 @@
     <string name="update_up_to_date">已是最新版本</string>
     <string name="update_check_failed">无法检查更新</string>
     <string name="station_not_answering">该电台无响应。可能已停播，或在您所在的国家/地区不可用。</string>
+    <!-- Removed built-in stations -->
+    <string name="restore_removed">恢复已删除的电台…</string>
+    <string name="restore_removed_title">已删除的电台</string>
+    <string name="restore_action">恢复</string>
+    <string name="no_removed_stations">没有已删除的电台</string>
+    <string name="stations_restored">电台已恢复</string>
 </resources>

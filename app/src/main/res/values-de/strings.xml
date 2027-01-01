@@ -168,4 +168,10 @@
     <string name="update_up_to_date">Sie haben die neueste Version</string>
     <string name="update_check_failed">Suche nach Updates fehlgeschlagen</string>
     <string name="station_not_answering">Dieser Sender antwortet nicht. Er ist vielleicht offline oder in Ihrem Land nicht verfügbar.</string>
+    <!-- Removed built-in stations -->
+    <string name="restore_removed">Entfernte Sender wiederherstellen…</string>
+    <string name="restore_removed_title">Entfernte Sender</string>
+    <string name="restore_action">Wiederherstellen</string>
+    <string name="no_removed_stations">Keine entfernten Sender</string>
+    <string name="stations_restored">Sender wiederhergestellt</string>
 </resources>

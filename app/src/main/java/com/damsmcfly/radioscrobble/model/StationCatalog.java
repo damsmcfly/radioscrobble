@@ -179,10 +179,33 @@ public final class StationCatalog {
         }
       }
       executor.shutdown();
+      // Stations still with the generic icon, and a logo in the database now (shipped later)
+      final Map<Radio, Bitmap> newLogos = new HashMap<>();
+      final Bitmap genericIcon = Radio.normalize(BitmapFactory.decodeResource(appContext.getResources(), R.drawable.ic_radio_gray));
+      for (final Radio radio : new ArrayList<>(radios)) {
+        final Entry entry = catalog.getEntry(radio.getCatalogId());
+        if ((entry != null) && isSameImage(radio.getIcon(), genericIcon)) {
+          final InputStream iconStream = catalog.open(appContext, entry.isCustom, "img/stations/" + entry.id + ".png");
+          if (iconStream != null) {
+            try (InputStream in = iconStream) {
+              final Bitmap logo = BitmapFactory.decodeStream(in);
+              if (logo != null) {
+                newLogos.put(radio, logo);
+              }
+            } catch (Exception exception) {
+              Log.w(LOG_TAG, "sync: logo not read: " + entry.id, exception);
+            }
+          }
+        }
+      }
       final List<Radio> toAdd = batch;
       handler.post(() -> {
         if (!toAdd.isEmpty()) {
           radios.addAll(toAdd);
+        }
+        for (final Map.Entry<Radio, Bitmap> newLogo : newLogos.entrySet()) {
+          newLogo.getKey().setIcon(newLogo.getValue());
+          radios.modify(newLogo.getKey());
         }
         // New stream from corrections.json: followed, unless the user changed it
         for (final Radio radio : new ArrayList<>(radios)) {
@@ -213,6 +236,46 @@ public final class StationCatalog {
         new ArrayList<>(SYNC_LISTENERS).forEach(Runnable::run);
       });
     }).start();
+  }
+
+  private static boolean isSameImage(@NonNull Bitmap bitmap, @NonNull Bitmap other) {
+    final int width = bitmap.getWidth();
+    final int height = bitmap.getHeight();
+    if ((width != other.getWidth()) || (height != other.getHeight())) {
+      return false;
+    }
+    final int[] pixels = new int[width * height];
+    final int[] otherPixels = new int[width * height];
+    bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+    other.getPixels(otherPixels, 0, width, 0, 0, width, height);
+    return java.util.Arrays.equals(pixels, otherPixels);
+  }
+
+  // Removed built-in stations still in the database: id -> name, sorted by name
+  @NonNull
+  public static Map<String, String> getRestorable(@NonNull Context context) {
+    final StationCatalog catalog = get(context);
+    final List<Entry> restorable = new ArrayList<>();
+    for (final String id : getRemoved(context)) {
+      final Entry entry = catalog.getEntry(id);
+      if ((entry != null) && !entry.isCustom) {
+        restorable.add(entry);
+      }
+    }
+    restorable.sort((entry, other) -> entry.name.compareToIgnoreCase(other.name));
+    final Map<String, String> result = new java.util.LinkedHashMap<>();
+    for (final Entry entry : restorable) {
+      result.put(entry.id, entry.name);
+    }
+    return result;
+  }
+
+  // Back in the list at the next sync, done now
+  public static void restore(@NonNull Context context, @NonNull Set<String> ids) {
+    final Set<String> removed = getRemoved(context);
+    removed.removeAll(ids);
+    getPreferences(context).edit().putStringSet(KEY_REMOVED, removed).apply();
+    sync(context);
   }
 
   // Database stations the user removed (backup)

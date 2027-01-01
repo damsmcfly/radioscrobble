@@ -193,6 +193,8 @@ class SettingsController {
     updateCheckSwitch.setChecked(sharedPreferences.getBoolean(mainActivity.getString(R.string.key_update_check), true));
     updateCheckSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
       sharedPreferences.edit().putBoolean(mainActivity.getString(R.string.key_update_check), isChecked).apply());
+    // Built-in stations removed from the list: brought back on demand
+    view.findViewById(R.id.restore_removed_text_view).setOnClickListener(v -> showRestorable());
     return new Page(mainActivity, R.string.title_settings).setView(view);
   }
 
@@ -218,5 +220,34 @@ class SettingsController {
       }
       return SYSTEM;
     }
+  }
+
+  private void showRestorable() {
+    final java.util.Map<String, String> restorable =
+      com.damsmcfly.radioscrobble.model.StationCatalog.getRestorable(mainActivity);
+    if (restorable.isEmpty()) {
+      mainActivity.tell(R.string.no_removed_stations);
+      return;
+    }
+    final String[] ids = restorable.keySet().toArray(new String[0]);
+    final String[] names = restorable.values().toArray(new String[0]);
+    final boolean[] checked = new boolean[ids.length];
+    new androidx.appcompat.app.AlertDialog.Builder(mainActivity)
+      .setTitle(R.string.restore_removed_title)
+      .setMultiChoiceItems(names, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
+      .setPositiveButton(R.string.restore_action, (dialog, which) -> {
+        final java.util.Set<String> selected = new java.util.HashSet<>();
+        for (int i = 0; i < ids.length; i++) {
+          if (checked[i]) {
+            selected.add(ids[i]);
+          }
+        }
+        if (!selected.isEmpty()) {
+          com.damsmcfly.radioscrobble.model.StationCatalog.restore(mainActivity, selected);
+          mainActivity.tell(R.string.stations_restored);
+        }
+      })
+      .setNegativeButton(android.R.string.cancel, null)
+      .show();
   }
 }

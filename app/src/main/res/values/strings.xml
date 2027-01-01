@@ -305,4 +305,10 @@
     <string name="update_up_to_date">You have the latest version</string>
     <string name="update_check_failed">Couldn\'t check for updates</string>
     <string name="station_not_answering">This station isn\'t answering. It may be down, or not available in your country.</string>
+    <!-- Removed built-in stations -->
+    <string name="restore_removed">Restore removed stations…</string>
+    <string name="restore_removed_title">Removed stations</string>
+    <string name="restore_action">Restore</string>
+    <string name="no_removed_stations">No removed stations</string>
+    <string name="stations_restored">Stations restored</string>
 </resources>

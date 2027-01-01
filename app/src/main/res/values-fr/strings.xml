@@ -283,4 +283,10 @@
     <string name="update_up_to_date">Vous avez la dernière version</string>
     <string name="update_check_failed">Impossible de vérifier les mises à jour</string>
     <string name="station_not_answering">Cette station ne répond pas. Elle est peut-être hors service, ou indisponible dans votre pays.</string>
+    <!-- Removed built-in stations -->
+    <string name="restore_removed">Restaurer des stations supprimées…</string>
+    <string name="restore_removed_title">Stations supprimées</string>
+    <string name="restore_action">Restaurer</string>
+    <string name="no_removed_stations">Aucune station supprimée</string>
+    <string name="stations_restored">Stations restaurées</string>
 </resources>
